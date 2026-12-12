@@ -3,74 +3,167 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carta de Navidad Interactiva</title>
+  <title>Noel Secret Letter 3D — Carta de Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div id="snow-container" aria-hidden="true"></div>
+  <!-- Escena 3D de fondo: Santa Claus 3D, árbol, nieve y estrellas -->
+  <canvas id="scene-3d" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
-  <main class="container">
+  <main class="app-shell">
+    <header class="top-badge">
+      <span>✦ Edición Navideña 3D</span>
+      <button id="toggle-3d-btn" type="button" class="chip-btn" title="Cambiar enfoque 3D">
+        🎅 Ver Santa 3D
+      </button>
+    </header>
+
     <!-- VISTA 1: CREAR CARTA -->
-    <section id="creator-view" class="card">
-      <h1>Crea tu Carta de Navidad</h1>
-      <p class="subtitle">Escribe tu mensaje, elige un código secreto y genera un enlace para enviar.</p>
+    <section id="creator-view" class="glass-card hidden">
+      <div class="card-header">
+        <h1>Escribe una Carta Mágica</h1>
+        <p class="subtitle">
+          Añade emojis, protege el enlace con un código secreto y deja que abran el moño 3D para leerla.
+        </p>
+      </div>
 
-      <form id="letter-form">
-        <label for="recipient">Para (nombre o apodo)</label>
-        <input id="recipient" type="text" placeholder="Ej. Sofía" required />
+      <form id="letter-form" class="form-grid">
+        <div class="row-2">
+          <div class="field">
+            <label for="recipient">Para</label>
+            <input id="recipient" type="text" placeholder="Ej. Sofía" required />
+          </div>
+          <div class="field">
+            <label for="sender">De parte de</label>
+            <input id="sender" type="text" placeholder="Ej. Lucas" required />
+          </div>
+        </div>
 
-        <label for="sender">De tu parte</label>
-        <input id="sender" type="text" placeholder="Ej. Lucas" required />
+        <div class="field">
+          <label for="secret-code">Código secreto de apertura</label>
+          <input id="secret-code" type="text" placeholder="Ej. NOEL2026" required />
+        </div>
 
-        <label for="secret-code">Código secreto para abrirla</label>
-        <input id="secret-code" type="text" placeholder="Ej. NIEVE26" required />
+        <div class="field">
+          <div class="label-row">
+            <label for="message">Tu carta de Navidad</label>
+            <span class="hint">Puedes insertar emojis</span>
+          </div>
 
-        <label for="message">Tu carta</label>
-        <textarea id="message" rows="5" placeholder="Escribe aquí tus deseos de Navidad..." required></textarea>
+          <!-- Barra rápida de emojis -->
+          <div id="emoji-bar" class="emoji-bar" role="group" aria-label="Insertar emojis">
+            <button type="button" class="emoji-btn" data-emoji="🎄">🎄</button>
+            <button type="button" class="emoji-btn" data-emoji="🎅">🎅</button>
+            <button type="button" class="emoji-btn" data-emoji="❄️">❄️</button>
+            <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+            <button type="button" class="emoji-btn" data-emoji="✨">✨</button>
+            <button type="button" class="emoji-btn" data-emoji="🎁">🎁</button>
+            <button type="button" class="emoji-btn" data-emoji="🥂">🥂</button>
+            <button type="button" class="emoji-btn" data-emoji="🌟">🌟</button>
+            <button type="button" class="emoji-btn" data-emoji="🧸">🧸</button>
+            <button type="button" class="emoji-btn" data-emoji="💌">💌</button>
+          </div>
 
-        <button type="submit" class="btn-primary">Generar enlace mágico</button>
+          <textarea
+            id="message"
+            rows="5"
+            placeholder="Escribe aquí tus mejores deseos para esta Navidad..."
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-gold">
+          ✨ Generar enlace navideño
+        </button>
       </form>
 
       <div id="share-box" class="share-box hidden">
-        <p><strong>¡Enlace listo!</strong> Envíalo junto con el código secreto:</p>
-        <input id="share-link" type="text" readonly />
-        <button id="copy-btn" type="button" class="btn-secondary">Copiar enlace</button>
+        <p class="share-title">🎁 ¡Tu enlace está listo!</p>
+        <p class="share-caption">Comparte este enlace y dile el código secreto por separado:</p>
+        <div class="share-row">
+          <input id="share-link" type="text" readonly />
+          <button id="copy-btn" type="button" class="btn-dark">Copiar</button>
+        </div>
       </div>
     </section>
 
-    <!-- VISTA 2: ABRIR CARTA (cuando la URL trae ?d=...) -->
-    <section id="viewer-view" class="card hidden">
-      <div id="lock-screen">
-        <div class="envelope" aria-hidden="true">✉️</div>
-        <h2>Tienes una carta de Navidad</h2>
-        <p>Introduce el código secreto que te enviaron para abrirla.</p>
-
-        <form id="unlock-form">
-          <input id="code-input" type="text" placeholder="Código secreto" required />
-          <button type="submit" class="btn-primary">Abrir carta</button>
-        </form>
-        <p id="error-msg" class="error hidden">Código incorrecto. Inténtalo de nuevo.</p>
-      </div>
-
-      <div id="letter-content" class="letter-paper hidden">
-        <p class="greeting">Querido/a <span id="view-recipient"></span>,</p>
-        <p id="view-message" class="body-text"></p>
-        <p class="signature">Con cariño,<br /><strong id="view-sender"></strong></p>
-
-        <div class="surprises">
-          <button id="confetti-btn" type="button" class="btn-surprise">🎉 Lluvia de confeti</button>
-          <button id="gift-btn" type="button" class="btn-surprise">🎁 Botón sorpresa</button>
-        </div>
-
-        <p id="gift-message" class="gift-box hidden">
-          🎄 ¡Feliz Navidad! Que este nuevo año te traiga salud, risas y grandes proyectos.
+    <!-- VISTA 2: ABRIR CARTA -->
+    <section id="viewer-view" class="glass-card hidden">
+      <!-- Paso A: Introducir código -->
+      <div id="lock-screen" class="centered-block">
+        <div class="seal-icon" aria-hidden="true">🔐</div>
+        <h2>Carta Protegida</h2>
+        <p class="subtitle">
+          Introduce el código secreto que te enviaron para desbloquear la caja de regalo.
         </p>
 
-        <a href="index.html" class="new-letter-link">Crear otra carta</a>
+        <form id="unlock-form" class="unlock-form">
+          <input id="code-input" type="text" placeholder="Escribe el código..." required />
+          <button type="submit" class="btn-crimson">Desbloquear caja</button>
+        </form>
+        <p id="error-msg" class="error-msg hidden">Código incorrecto. Vuelve a intentarlo.</p>
       </div>
+
+      <!-- Paso B: Caja con moño -> clic para abrir -->
+      <div id="gift-box-stage" class="centered-block hidden">
+        <h2>¡Código correcto!</h2>
+        <p class="subtitle">Haz clic en el moño o en la caja para abrirla y descubrir tu carta.</p>
+
+        <button id="open-bow-btn" type="button" class="gift-interactive" aria-label="Abrir el moño de la caja de regalo">
+          <div class="gift-3d-wrap">
+            <div id="gift-bow" class="gift-bow">
+              <span class="bow-loop left"></span>
+              <span class="bow-loop right"></span>
+              <span class="bow-knot">🎀</span>
+            </div>
+            <div id="gift-lid" class="gift-lid">
+              <span class="lid-ribbon"></span>
+            </div>
+            <div class="gift-base">
+              <span class="base-ribbon"></span>
+              <span class="gift-sparkle">✦</span>
+            </div>
+          </div>
+          <span class="open-cta">🎀 Toca aquí para desatar el moño</span>
+        </button>
+      </div>
+
+      <!-- Paso C: Carta navideña decorada -->
+      <article id="letter-content" class="festive-letter hidden">
+        <div class="letter-ornament top">❄ ✦ 🎄 ✦ ❄</div>
+        <p class="letter-to">Para <strong id="view-recipient"></strong>,</p>
+        <div id="view-message" class="letter-body"></div>
+        <p class="letter-from">Con todo mi cariño,<br /><strong id="view-sender"></strong></p>
+        <div class="letter-ornament bottom">🎅 ✨ 🎁 ✨ ❄️</div>
+
+        <div class="surprise-toolbar">
+          <button id="confetti-btn" type="button" class="surprise-pill">🎉 Lluvia festiva</button>
+          <button id="wish-btn" type="button" class="surprise-pill">🌟 Estrella de deseos</button>
+          <button id="snow-burst-btn" type="button" class="surprise-pill">❄️ Ventisca mágica</button>
+        </div>
+
+        <div id="wish-banner" class="wish-banner hidden">
+          ✨ <strong>Deseo navideño activado:</strong> Que la luz de estas fiestas acompañe cada uno de tus pasos y convierta tus planes en realidad.
+        </div>
+
+        <div class="footer-actions">
+          <a href="index.html" class="ghost-link">← Crear otra carta</a>
+        </div>
+      </article>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
