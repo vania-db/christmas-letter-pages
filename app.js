@@ -300,3 +300,127 @@ if (!encodedData) {
   const giftBoxStage = document.getElementById("gift-box-stage");
   const letterContent = document.getElementById("letter-content");
   const unlockForm = document.getElementById("unlock-form
+
+    /* =========================================================
+   MÚSICA NAVIDEÑA (MP3 LOCAL OPCIONAL + WEBAUDIO FALLBACK)
+   ========================================================= */
+function initChristmasMusic() {
+  const toggleBtn = document.getElementById("music-toggle-btn");
+  if (!toggleBtn) return;
+
+  let isPlaying = false;
+  let audioCtx = null;
+  let loopTimer = null;
+  let htmlAudio = null;
+  let useHtmlAudio = false;
+
+  // Intenta cargar un MP3 local en español si el usuario lo añade a /audio/villancico-es.mp3
+  const testAudio = new Audio("audio/villancico-es.mp3");
+  testAudio.loop = true;
+  testAudio.volume = 0.35;
+  testAudio.addEventListener("canplaythrough", () => {
+    useHtmlAudio = true;
+    htmlAudio = testAudio;
+  }, { once: true });
+
+  // Melodía navideña suave (frecuencias en Hz + duración en segundos)
+  const melody = [
+    { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 }, // Mi - Mi - Mi
+    { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 }, // Mi - Mi - Mi
+    { f: 659.25, d: 0.35 }, { f: 783.99, d: 0.35 }, { f: 523.25, d: 0.45 }, { f: 587.33, d: 0.25 }, { f: 659.25, d: 0.8 },
+    { f: 698.46, d: 0.35 }, { f: 698.46, d: 0.35 }, { f: 698.46, d: 0.45 }, { f: 698.46, d: 0.25 },
+    { f: 698.46, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 },
+    { f: 783.99, d: 0.35 }, { f: 783.99, d: 0.35 }, { f: 698.46, d: 0.35 }, { f: 587.33, d: 0.35 }, { f: 523.25, d: 0.9 }
+  ];
+
+  function playBellNote(freq, duration) {
+    if (!audioCtx || !isPlaying) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function startSynthLoop() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    let index = 0;
+    function step() {
+      if (!isPlaying) return;
+      const note = melody[index % melody.length];
+      playBellNote(note.f, note.d);
+      index++;
+      loopTimer = setTimeout(step, note.d * 1000);
+    }
+    step();
+  }
+
+  function stopSynthLoop() {
+    clearTimeout(loopTimer);
+    loopTimer = null;
+  }
+
+  async function startMusic() {
+    isPlaying = true;
+    toggleBtn.textContent = "🔊 Música ON";
+    toggleBtn.setAttribute("aria-pressed", "true");
+
+    if (useHtmlAudio && htmlAudio) {
+      try {
+        await htmlAudio.play();
+        return;
+      } catch {
+        // Si falla el MP3, cae a la melodía sintetizada
+      }
+    }
+    startSynthLoop();
+  }
+
+  function stopMusic() {
+    isPlaying = false;
+    toggleBtn.textContent = "🔇 Música OFF";
+    toggleBtn.setAttribute("aria-pressed", "false");
+    stopSynthLoop();
+    if (htmlAudio) {
+      htmlAudio.pause();
+    }
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (isPlaying) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  });
+
+  // Activa suavemente la música al abrir el moño si aún está apagada
+  const openBowBtn = document.getElementById("open-bow-btn");
+  if (openBowBtn) {
+    openBowBtn.addEventListener("click", () => {
+      if (!isPlaying) {
+        startMusic();
+      }
+    }, { once: true });
+  }
+}
+
+initChristmasMusic();

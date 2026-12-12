@@ -56,6 +56,11 @@ html, body {
   gap: 0.9rem;
 }
 
+.badge-controls {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
 .top-badge {
   width: 100%;
   max-width: 580px;
