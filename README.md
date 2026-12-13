@@ -1,35 +1,36 @@
-# 🎄 Noel Secret Letter (v1 — Static GitHub Pages)
+# 🎄 Noel Holo-Card (v1.1 — Static 3D GitHub Pages)
 
-Aplicación web estática desplegada en **GitHub Pages** que permite redactar una carta de Navidad personalizada, proteger su lectura mediante un código secreto y compartir un enlace único con animaciones y botones sorpresa.
+Aplicación web estática desplegada en **GitHub Pages** para redactar cartas de Navidad interactivas con estilo ilustrado y futurista, animaciones 3D automáticas, selector de emojis y apertura automática de la caja con moño tras validar un código secreto.
 
-Esta primera versión (**v1**) está diseñada para funcionar **sin servidor ni base de datos**, priorizando la rapidez de despliegue y la simplicidad, con una base técnica pensada para evolucionar en futuras versiones.
+Diseñada como **v1 estática** (sin servidor ni base de datos) y preparada para evolucionar hacia persistencia multiusuario y funciones de pago en futuras versiones.
 
 ---
 
-## ✨ Funcionalidades (v1 Estática)
+## ✨ Funcionalidades
 
-* **Creación de cartas:** formulario para indicar destinatario, remitente, código secreto y mensaje.
-* **Generación de enlace compartible:** codificación segura en UTF-8 (Base64 URL-safe) dentro del parámetro de consulta de la URL (`?d=...`).
-* **Bloqueo por código:** pantalla de acceso antes de mostrar el contenido de la carta.
-* **Animaciones y sorpresas:** efecto de nieve continua, lluvia de confeti y botón sorpresa interactivo.
-* **Despliegue estático:** compatible al 100 % con GitHub Pages.
+* **Estilo ilustrado + futurista:** diseño de papel navideño con medallón de Papá Noel, bastones de caramelo y adornos inferiores combinado con rejilla y resplandor futuristas.
+* **Animaciones 3D automáticas:** escenario con Three.js (anillo holográfico, adornos orbitando y nieve 3D) e inclinación/flotación automática continua sin necesidad de pulsar botones extra.
+* **Selector de emojis:** inserción rápida de emojis navideños y afectivos directamente en el mensaje.
+* **Código secreto y apertura automática del moño:** la carta se desbloquea con el código definido por el remitente y el moño/caja se abre de forma automática.
+* **Seguridad en frontend estático:** política `Content-Security-Policy` restrictiva (`'self'`), `three.module.js` alojado localmente sin depender de CDNs externos, renderizado seguro con `.textContent` y validación estricta de campos y longitudes.
 
 ---
 
 ## 🛠️ Stack Técnico
 
-* **HTML5** (estructura semántica de vistas de creación y lectura)
-* **CSS3** (animaciones `@keyframes`, variables CSS, diseño responsive)
-* **JavaScript (Vanilla JS)** (gestión de URLSearchParams, codificación/decodificación UTF-8, DOM y efectos visuales)
+* **HTML5** (estructura de vistas de creación y lectura + CSP)
+* **CSS3** (animaciones 3D `@keyframes`, variables CSS, diseño responsive)
+* **JavaScript (ES Modules + Three.js local)** (codificación/decodificación UTF-8 URL-safe, validación de datos, escena 3D)
 * **GitHub Pages** (alojamiento estático)
 
 ---
 
-## 📁 Estructura del Proyecto
+## 📁 Arborescencia del Proyecto
 
 ```text
-noel-secret-letter/
-├── index.html   # Interfaz para crear la carta o abrir una carta recibida
-├── style.css    # Estilos navideños, nieve, tarjetas y animaciones
-├── app.js       # Lógica de generación de enlace, validación de código y sorpresas
-└── README.md    # Documentación del proyecto
+noel-holo-card/
+├── index.html
+├── style.css
+├── app.js
+├── three.module.js
+└── README.md
