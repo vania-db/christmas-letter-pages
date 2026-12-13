@@ -166,6 +166,103 @@ function dropAutoParticles(symbols, total = 35) {
     document.body.appendChild(el);
     setTimeout(() => el.remove(), dur * 1000);
   }
+
+  // --- MÚSICA NAVIDEÑA DE FONDO (WEBAUDIO + MP3 LOCAL OPCIONAL) ---
+const musicController = (() => {
+  const btn = document.getElementById("music-btn");
+  let playing = false;
+  let audioCtx = null;
+  let timer = null;
+  let localAudio = null;
+  let hasLocalAudio = false;
+
+  const probe = new Audio("audio/villancico.mp3");
+  probe.loop = true;
+  probe.volume = 0.35;
+  probe.addEventListener("canplaythrough", () => {
+    hasLocalAudio = true;
+    localAudio = probe;
+  }, { once: true });
+
+  const notes = [
+    { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
+    { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
+    { f: 659.25, d: 0.35 }, { f: 783.99, d: 0.35 }, { f: 523.25, d: 0.45 },
+    { f: 587.33, d: 0.25 }, { f: 659.25, d: 0.8 },
+    { f: 698.46, d: 0.35 }, { f: 698.46, d: 0.35 }, { f: 698.46, d: 0.45 },
+    { f: 698.46, d: 0.25 }, { f: 698.46, d: 0.35 }, { f: 659.25, d: 0.35 },
+    { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 783.99, d: 0.35 },
+    { f: 783.99, d: 0.35 }, { f: 698.46, d: 0.35 }, { f: 587.33, d: 0.35 },
+    { f: 523.25, d: 0.9 }
+  ];
+
+  function playNote(freq, dur) {
+    if (!audioCtx || !playing) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function runSynth() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    let idx = 0;
+    const step = () => {
+      if (!playing) return;
+      const n = notes[idx % notes.length];
+      playNote(n.f, n.d);
+      idx++;
+      timer = setTimeout(step, n.d * 1000);
+    };
+    step();
+  }
+
+  async function start() {
+    if (playing) return;
+    playing = true;
+    if (btn) {
+      btn.textContent = "🔊 Música ON";
+      btn.setAttribute("aria-pressed", "true");
+    }
+    if (hasLocalAudio && localAudio) {
+      try {
+        await localAudio.play();
+        return;
+      } catch {}
+    }
+    runSynth();
+  }
+
+  function stop() {
+    playing = false;
+    clearTimeout(timer);
+    timer = null;
+    if (localAudio) localAudio.pause();
+    if (btn) {
+      btn.textContent = "🔇 Música OFF";
+      btn.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      if (playing) stop();
+      else start();
+    });
+  }
+
+  return { start, stop };
+})();
 }
 
 dropAutoParticles(["❄️", "✨", "🎄"], 22);
@@ -201,6 +298,34 @@ if (!encodedData) {
   const shareBox = document.getElementById("share-box");
   const shareLink = document.getElementById("share-link");
   const copyBtn = document.getElementById("copy-btn");
+  const sendBtn = document.getElementById("send-btn");
+  const shareFeedback = document.getElementById("share-feedback");
+
+  sendBtn.addEventListener("click", async () => {
+    const url = shareLink.value;
+    if (!url) return;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Carta de Navidad 3D",
+          text: "Tienes una carta de Navidad esperándote:",
+          url
+        });
+        shareFeedback.textContent = "Enlace compartido.";
+        shareFeedback.classList.remove("hidden");
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    const mailSubject = encodeURIComponent("Tienes una carta de Navidad");
+    const mailBody = encodeURIComponent(`Abre tu carta de Navidad aquí:\n${url}`);
+    window.location.href = `mailto:?subject=${mailSubject}&body=${mailBody}`;
+    shareFeedback.textContent = "Se abrió tu gestor de correo para enviar el enlace.";
+    shareFeedback.classList.remove("hidden");
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -257,6 +382,16 @@ if (!encodedData) {
       lockScreen.classList.add("hidden");
       autoBowStage.classList.remove("hidden");
 
+      // Arranca música de fondo tras validar el código correcto
+      musicController.start();
+
+      const printPdfBtn = document.getElementById("print-pdf-btn");
+      if (printPdfBtn) {
+        printPdfBtn.addEventListener("click", () => {
+          window.print();
+        });
+      }
+    
       setTimeout(() => {
         autoGiftBox.classList.add("open");
         dropAutoParticles(["🎀", "✨", "🎁"], 25);

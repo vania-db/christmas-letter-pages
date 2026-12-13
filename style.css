@@ -580,6 +580,110 @@ input:focus, textarea:focus {
   animation: autoFall linear forwards;
 }
 
+.top-controls {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.4rem;
+}
+
+.chip-music {
+  border: 1px solid rgba(92, 225, 230, 0.45);
+  background: rgba(12, 27, 40, 0.78);
+  color: #f8fafc;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share-row {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.share-row input {
+  flex: 1 1 180px;
+}
+
+.btn-send {
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  background: var(--crimson);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.share-feedback {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0b5c66;
+}
+
+.save-letter-box {
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed rgba(158, 20, 27, 0.25);
+  text-align: center;
+}
+
+.save-warning {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--crimson-deep);
+}
+
+.btn-print-pdf {
+  border: none;
+  border-radius: 12px;
+  padding: 0.68rem 1.05rem;
+  background: #13293d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Impresión y exportación limpia a PDF */
+@media print {
+  #scene-3d,
+  .holo-grid,
+  .top-controls,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .stage-3d {
+    min-height: auto;
+    padding: 0;
+    perspective: none;
+  }
+
+  .auto-tilt-3d {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .illustrated-sheet {
+    box-shadow: none !important;
+    border: 2px solid #d4af37 !important;
+  }
+
+
 @keyframes autoFall {
   to {
     transform: translateY(108vh) rotate(360deg);
