@@ -18,13 +18,12 @@
 html, body {
   margin: 0;
   min-height: 100%;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background: radial-gradient(circle at 50% 15%, #1d3b56, var(--bg-aurora) 48%, var(--bg-space) 100%);
   overflow-x: hidden;
 }
 
-/* Lienzo 3D + rejilla futurista sutil */
 #scene-3d {
   position: fixed;
   inset: 0;
@@ -62,7 +61,6 @@ html, body {
   transform-style: preserve-3d;
 }
 
-/* Animación 3D automática continua sin pulsar botones */
 .auto-tilt-3d {
   animation: autoCard3D 9s ease-in-out infinite;
   transform-style: preserve-3d;
@@ -86,7 +84,6 @@ html, body {
   }
 }
 
-/* Hoja ilustrada inspirada en la imagen con borde luminoso futurista */
 .illustrated-sheet {
   position: relative;
   background: linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
@@ -104,7 +101,6 @@ html, body {
   text-align: center;
 }
 
-/* Bastones de caramelo laterales al estilo de la imagen */
 .candy-bar {
   position: absolute;
   top: 5.5rem;
@@ -125,7 +121,6 @@ html, body {
 .candy-bar.left { left: 14px; }
 .candy-bar.right { right: 14px; }
 
-/* Medallón superior de Papá Noel con movimiento 3D automático */
 .santa-medallion {
   position: absolute;
   top: -42px;
@@ -265,7 +260,7 @@ html, body {
 }
 
 h1, h2 {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   margin: 0;
   color: var(--crimson-deep);
 }
@@ -407,6 +402,7 @@ input:focus, textarea:focus {
   color: var(--crimson);
   font-weight: 700;
   margin-top: 0.7rem;
+  text-align: center;
 }
 
 .share-box {
@@ -438,7 +434,6 @@ input:focus, textarea:focus {
   cursor: pointer;
 }
 
-/* Caja con moño que se abre automáticamente */
 .auto-gift-box {
   position: relative;
   width: 140px;
@@ -509,7 +504,6 @@ input:focus, textarea:focus {
   opacity: 0;
 }
 
-/* Contenido de la carta con líneas sutiles estilo imagen */
 .letter-sheet {
   padding-left: 2.3rem;
   padding-right: 2.3rem;
@@ -526,7 +520,7 @@ input:focus, textarea:focus {
 }
 
 .letter-salutation {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 1.15rem;
   line-height: 30px;
   margin: 0;
@@ -547,7 +541,6 @@ input:focus, textarea:focus {
   font-size: 0.98rem;
 }
 
-/* Decoración inferior estilo imagen (bola, acebo, reno) */
 .bottom-art {
   margin-top: 1.1rem;
   padding-top: 0.65rem;

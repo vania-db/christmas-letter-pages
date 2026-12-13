@@ -3,29 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';"
+  />
   <title>Noel Holo-Card — Carta Navideña 3D</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
-      }
-    }
-  </script>
 </head>
 <body>
-  <!-- Escena 3D de fondo con animación automática -->
   <canvas id="scene-3d" aria-hidden="true"></canvas>
   <div class="holo-grid" aria-hidden="true"></div>
 
   <main class="stage-3d">
-    <!-- VISTA 1: CREAR CARTA CON ESTILO ILUSTRADO + FUTURISTA -->
+    <!-- VISTA 1: CREAR CARTA -->
     <section id="creator-view" class="holo-frame hidden">
       <div class="illustrated-sheet creator-sheet">
-        <!-- Medallón superior estilo Santa Claus de la imagen -->
         <div class="santa-medallion" aria-hidden="true">
           <div class="santa-face">
             <div class="santa-hat"></div>
@@ -48,17 +40,17 @@
           <div class="grid-2">
             <div class="input-group">
               <label for="recipient">Para</label>
-              <input id="recipient" type="text" placeholder="Ej. Sofía" required />
+              <input id="recipient" type="text" maxlength="80" placeholder="Ej. Sofía" required />
             </div>
             <div class="input-group">
               <label for="sender">De parte de</label>
-              <input id="sender" type="text" placeholder="Ej. Mateo" required />
+              <input id="sender" type="text" maxlength="80" placeholder="Ej. Mateo" required />
             </div>
           </div>
 
           <div class="input-group">
             <label for="secret-code">Código secreto</label>
-            <input id="secret-code" type="text" placeholder="Ej. ESTRELLA26" required />
+            <input id="secret-code" type="text" maxlength="32" placeholder="Ej. ESTRELLA26" required />
           </div>
 
           <div class="input-group">
@@ -83,6 +75,7 @@
             <textarea
               id="message"
               rows="5"
+              maxlength="2000"
               placeholder="Escribe aquí tu carta navideña..."
               required
             ></textarea>
@@ -90,6 +83,7 @@
 
           <button type="submit" class="btn-festive-holo">Generar enlace mágico</button>
         </form>
+        <p id="creator-error" class="error-text hidden"></p>
 
         <div id="share-box" class="share-box hidden">
           <p class="share-heading">✨ Enlace generado</p>
@@ -99,7 +93,6 @@
           </div>
         </div>
 
-        <!-- Decoraciones inferiores estilo imagen -->
         <div class="bottom-art" aria-hidden="true">
           <span class="art-bauble">🔴</span>
           <span class="art-holly">🌿🍓❄️✨🌿</span>
@@ -108,9 +101,8 @@
       </div>
     </section>
 
-    <!-- VISTA 2: LECTURA DE CARTA CON ANIMACIÓN 3D AUTOMÁTICA -->
+    <!-- VISTA 2: LECTURA DE CARTA -->
     <section id="viewer-view" class="holo-frame hidden">
-      <!-- Bloqueo por código -->
       <div id="lock-screen" class="illustrated-sheet compact-sheet">
         <div class="santa-medallion small" aria-hidden="true">
           <div class="santa-face">
@@ -128,13 +120,12 @@
         <p class="sheet-subtitle">Introduce el código secreto para abrir el moño automáticamente.</p>
 
         <form id="unlock-form" class="unlock-box">
-          <input id="code-input" type="text" placeholder="Código secreto" required />
+          <input id="code-input" type="text" maxlength="32" placeholder="Código secreto" required />
           <button type="submit" class="btn-festive-holo">Validar código</button>
         </form>
         <p id="error-msg" class="error-text hidden">Código incorrecto. Inténtalo de nuevo.</p>
       </div>
 
-      <!-- Caja con moño que se abre automáticamente al validar el código -->
       <div id="auto-bow-stage" class="illustrated-sheet compact-sheet hidden">
         <h2>Abriendo tu regalo...</h2>
         <p class="sheet-subtitle">El moño 3D se está desatando automáticamente ✨</p>
@@ -150,7 +141,6 @@
         </div>
       </div>
 
-      <!-- Carta navideña ilustrada + futurista con movimiento 3D automático -->
       <article id="letter-content" class="illustrated-sheet letter-sheet auto-tilt-3d hidden">
         <div class="santa-medallion" aria-hidden="true">
           <div class="santa-face">

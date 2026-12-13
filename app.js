@@ -1,8 +1,21 @@
-import * as THREE from "three";
+import * as THREE from "./three.module.js";
 
-/* =========================================================
-   1. ESCENA 3D AUTOMÁTICA CON THREE.JS (SIN NECESIDAD DE CLICS)
-   ========================================================= */
+const MAX_NAME = 80;
+const MAX_CODE = 32;
+const MAX_MSG = 2000;
+
+function isValidPayload(data) {
+  if (!data || typeof data !== "object") return false;
+  if (typeof data.to !== "string" || typeof data.from !== "string") return false;
+  if (typeof data.code !== "string" || typeof data.msg !== "string") return false;
+  if (!data.to.trim() || !data.from.trim() || !data.code.trim() || !data.msg.trim()) {
+    return false;
+  }
+  if (data.to.length > MAX_NAME || data.from.length > MAX_NAME) return false;
+  if (data.code.length > MAX_CODE || data.msg.length > MAX_MSG) return false;
+  return true;
+}
+
 function initAutoScene3D() {
   const canvas = document.getElementById("scene-3d");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -23,7 +36,6 @@ function initAutoScene3D() {
   holoLight.position.set(-5, -2, 4);
   scene.add(holoLight);
 
-  // Anillo futurista flotante detrás de la carta
   const holoRing = new THREE.Mesh(
     new THREE.TorusGeometry(2.6, 0.03, 16, 100),
     new THREE.MeshStandardMaterial({
@@ -37,7 +49,6 @@ function initAutoScene3D() {
   holoRing.position.set(0, 0.2, -2.5);
   scene.add(holoRing);
 
-  // Esferas navideñas / estrellas 3D orbitando automáticamente
   const ornaments = [];
   const ornamentColors = [0xd62828, 0xf4c430, 0x2a9d8f, 0x5ce1e6];
   for (let i = 0; i < 8; i++) {
@@ -53,7 +64,6 @@ function initAutoScene3D() {
     ornaments.push({ mesh, angle: (i / 8) * Math.PI * 2, radius: 3.4 + (i % 2) * 0.7 });
   }
 
-  // Nieve 3D continua
   const count = 380;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -87,7 +97,6 @@ function initAutoScene3D() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    // Rotación y movimiento 3D automáticos
     holoRing.rotation.x = Math.sin(t * 0.5) * 0.35;
     holoRing.rotation.y = t * 0.25;
 
@@ -119,10 +128,10 @@ function initAutoScene3D() {
 
 initAutoScene3D();
 
-/* =========================================================
-   2. CODIFICACIÓN DE CARTA EN URL + APERTURA AUTOMÁTICA
-   ========================================================= */
 function encodePayload(obj) {
+  if (!isValidPayload(obj)) {
+    throw new Error("Datos de carta no válidos.");
+  }
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   let binary = "";
   bytes.forEach((b) => (binary += String.fromCharCode(b)));
@@ -130,12 +139,19 @@ function encodePayload(obj) {
 }
 
 function decodePayload(token) {
+  if (typeof token !== "string" || token.length === 0 || token.length > 6000) {
+    throw new Error("Token inválido.");
+  }
   let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
   while (base64.length % 4) base64 += "=";
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  if (!isValidPayload(parsed)) {
+    throw new Error("Contenido de carta no válido.");
+  }
+  return parsed;
 }
 
 function dropAutoParticles(symbols, total = 35) {
@@ -152,7 +168,6 @@ function dropAutoParticles(symbols, total = 35) {
   }
 }
 
-// Lluvia suave automática inicial sin pulsar botones
 dropAutoParticles(["❄️", "✨", "🎄"], 22);
 
 const params = new URLSearchParams(window.location.search);
@@ -168,22 +183,29 @@ if (!encodedData) {
   document.querySelectorAll(".emoji-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const emoji = btn.dataset.emoji;
+      if (!emoji) return;
       const start = textarea.selectionStart ?? textarea.value.length;
       const end = textarea.selectionEnd ?? textarea.value.length;
-      textarea.value = textarea.value.slice(0, start) + emoji + textarea.value.slice(end);
-      textarea.focus();
-      const pos = start + emoji.length;
-      textarea.setSelectionRange(pos, pos);
+      const nextValue = textarea.value.slice(0, start) + emoji + textarea.value.slice(end);
+      if (nextValue.length <= MAX_MSG) {
+        textarea.value = nextValue;
+        textarea.focus();
+        const pos = start + emoji.length;
+        textarea.setSelectionRange(pos, pos);
+      }
     });
   });
 
   const form = document.getElementById("letter-form");
+  const creatorError = document.getElementById("creator-error");
   const shareBox = document.getElementById("share-box");
   const shareLink = document.getElementById("share-link");
   const copyBtn = document.getElementById("copy-btn");
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    creatorError.classList.add("hidden");
+
     const payload = {
       to: document.getElementById("recipient").value.trim(),
       from: document.getElementById("sender").value.trim(),
@@ -191,9 +213,14 @@ if (!encodedData) {
       msg: textarea.value.trim()
     };
 
-    const token = encodePayload(payload);
-    shareLink.value = `${window.location.origin}${window.location.pathname}?d=${token}`;
-    shareBox.classList.remove("hidden");
+    try {
+      const token = encodePayload(payload);
+      shareLink.value = `${window.location.origin}${window.location.pathname}?d=${token}`;
+      shareBox.classList.remove("hidden");
+    } catch {
+      creatorError.textContent = "Revisa los campos: el mensaje no puede superar los 2000 caracteres.";
+      creatorError.classList.remove("hidden");
+    }
   });
 
   copyBtn.addEventListener("click", () => {
@@ -209,7 +236,7 @@ if (!encodedData) {
     letterData = decodePayload(encodedData);
   } catch {
     const err = document.getElementById("error-msg");
-    err.textContent = "El enlace de la carta no es válido.";
+    err.textContent = "El enlace de la carta no es válido o ha sido alterado.";
     err.classList.remove("hidden");
   }
 
@@ -230,7 +257,6 @@ if (!encodedData) {
       lockScreen.classList.add("hidden");
       autoBowStage.classList.remove("hidden");
 
-      // Abre el moño y la caja automáticamente tras una breve pausa
       setTimeout(() => {
         autoGiftBox.classList.add("open");
         dropAutoParticles(["🎀", "✨", "🎁"], 25);
