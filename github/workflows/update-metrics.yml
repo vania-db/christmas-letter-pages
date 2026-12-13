@@ -1,0 +1,54 @@
+name: Update Accumulated Interactions
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Descripción de la interacción"
+        required: true
+        default: "Interacción registrada"
+      increment:
+        description: "Cantidad a sumar"
+        required: true
+        default: "1"
+  repository_dispatch:
+    types: [record_interaction]
+
+permissions:
+  contents: write
+
+jobs:
+  update-counter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update data/metrics.json
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = "data/metrics.json";
+          const raw = fs.existsSync(path)
+            ? JSON.parse(fs.readFileSync(path, "utf8"))
+            : { totalInteractions: 0, recentLogs: [] };
+          const inc = Math.max(1, parseInt(process.env.INC_VAL || "1", 10) || 1);
+          const actionText = String(process.env.ACTION_TEXT || "Interacción registrada").slice(0, 90);
+          raw.totalInteractions = (Number(raw.totalInteractions) || 0) + inc;
+          raw.lastUpdated = new Date().toISOString();
+          raw.recentLogs = Array.isArray(raw.recentLogs) ? raw.recentLogs : [];
+          raw.recentLogs.unshift({ action: actionText, timestamp: new Date().toISOString() });
+          raw.recentLogs = raw.recentLogs.slice(0, 30);
+          fs.writeFileSync(path, JSON.stringify(raw, null, 2) + "\n");
+          '
+        env:
+          INC_VAL: ${{ github.event.inputs.increment || github.event.client_payload.increment || '1' }}
+          ACTION_TEXT: ${{ github.event.inputs.action || github.event.client_payload.action || 'Interacción registrada' }}
+
+      - name: Commit updated metrics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/metrics.json
+          git diff --staged --quiet || git commit -m "chore(metrics): accumulate interaction count"
+          git push
