@@ -43,37 +43,71 @@ function initAutoScene3D() {
   warmLight.position.set(4, 6, 5);
   scene.add(warmLight);
 
-  const holoLight = new THREE.DirectionalLight(0x5ce1e6, 1.4);
-  holoLight.position.set(-5, -2, 4);
-  scene.add(holoLight);
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.55 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const cookieMat = new THREE.MeshStandardMaterial({ color: 0xc68642, roughness: 0.8 });
+  const icingMat = new THREE.MeshStandardMaterial({ color: 0xfff5f5, roughness: 0.5 });
+  const deerMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.7 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, metalness: 0.5, roughness: 0.3 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
 
-  const holoRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.6, 0.03, 16, 100),
-    new THREE.MeshStandardMaterial({
-      color: 0x5ce1e6,
-      emissive: 0x1b6ca8,
-      emissiveIntensity: 0.6,
-      roughness: 0.2,
-      metalness: 0.8
-    })
-  );
-  holoRing.position.set(0, 0.2, -2.5);
-  scene.add(holoRing);
+  // 1. Gorro de Navidad 3D
+  const santaHat = new THREE.Group();
+  const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 20), redMat);
+  hatCone.position.y = 0.35;
+  hatCone.rotation.z = -0.22;
+  const hatRim = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.11, 12, 24), whiteMat);
+  hatRim.rotation.x = Math.PI / 2;
+  const hatPom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), whiteMat);
+  hatPom.position.set(0.16, 0.82, 0);
+  santaHat.add(hatCone, hatRim, hatPom);
+  santaHat.position.set(-2.9, 1.3, -1.2);
+  scene.add(santaHat);
 
-  const ornaments = [];
-  const ornamentColors = [0xd62828, 0xf4c430, 0x2a9d8f, 0x5ce1e6];
-  for (let i = 0; i < 8; i++) {
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({
-        color: ornamentColors[i % ornamentColors.length],
-        roughness: 0.3,
-        metalness: 0.5
-      })
-    );
-    scene.add(mesh);
-    ornaments.push({ mesh, angle: (i / 8) * Math.PI * 2, radius: 3.4 + (i % 2) * 0.7 });
-  }
+  // 2. Muñeco de nieve 3D
+  const snowman = new THREE.Group();
+  const snowBottom = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 18), whiteMat);
+  snowBottom.position.y = -0.45;
+  const snowTop = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), whiteMat);
+  snowTop.position.y = 0.22;
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.25, 10), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, 0.22, 0.38);
+  const miniHat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.22, 14), darkMat);
+  miniHat.position.y = 0.56;
+  snowman.add(snowBottom, snowTop, nose, miniHat);
+  snowman.position.set(2.9, 0.4, -1.4);
+  scene.add(snowman);
+
+  // 3. Galleta de Navidad (jengibre) 3D
+  const cookie = new THREE.Group();
+  const cookieBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.14, 24), cookieMat);
+  cookieBody.rotation.x = Math.PI / 2;
+  const glaze = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 10, 24), icingMat);
+  glaze.position.z = 0.075;
+  const button1 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), redMat);
+  button1.position.set(0, 0.1, 0.09);
+  const button2 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), goldMat);
+  button2.position.set(0, -0.1, 0.09);
+  cookie.add(cookieBody, glaze, button1, button2);
+  cookie.position.set(-2.5, -1.6, -0.8);
+  scene.add(cookie);
+
+  // 4. Reno 3D estilizado
+  const reindeer = new THREE.Group();
+  const deerHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.5), deerMat);
+  const redNose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), redMat);
+  redNose.position.set(0, -0.04, 0.3);
+  const antlerL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 8), goldMat);
+  antlerL.position.set(-0.22, 0.42, 0);
+  antlerL.rotation.z = 0.28;
+  const antlerR = antlerL.clone();
+  antlerR.position.x = 0.22;
+  antlerR.rotation.z = -0.28;
+  reindeer.add(deerHead, redNose, antlerL, antlerR);
+  reindeer.position.set(2.6, -1.5, -1.0);
+  scene.add(reindeer);
+
 
   const count = 380;
   const positions = new Float32Array(count * 3);
@@ -133,6 +167,20 @@ function initAutoScene3D() {
     camera.lookAt(0, 0.2, 0);
 
     renderer.render(scene, camera);
+
+        santaHat.position.y = 1.3 + Math.sin(t * 1.4) * 0.18;
+    santaHat.rotation.y = t * 0.55;
+
+    snowman.position.y = 0.4 + Math.cos(t * 1.2) * 0.16;
+    snowman.rotation.y = -t * 0.4;
+
+    cookie.position.y = -1.6 + Math.sin(t * 1.7 + 1) * 0.14;
+    cookie.rotation.z = Math.sin(t * 0.9) * 0.25;
+    cookie.rotation.y = t * 0.6;
+
+    reindeer.position.y = -1.5 + Math.cos(t * 1.3 + 2) * 0.16;
+    reindeer.rotation.y = Math.sin(t * 0.7) * 0.45;
+
   }
   animate();
 }
@@ -270,7 +318,8 @@ const musicController = (() => {
    4. MÉTRICAS ACUMULADAS EN GITHUB (data/metrics.json)
    ========================================================= */
 async function loadGlobalMetrics() {
-  const countEl = document.getElementById("global-interaction-count");
+  const visitsEl = document.getElementById("global-visits");
+  const usesEl = document.getElementById("global-uses");
   const updatedEl = document.getElementById("metrics-updated");
   const listEl = document.getElementById("global-metrics-list");
 
@@ -279,14 +328,15 @@ async function loadGlobalMetrics() {
     if (!res.ok) return;
     const data = await res.json();
 
-    if (countEl && typeof data.totalInteractions === "number") {
-      countEl.textContent = String(Math.max(0, Math.floor(data.totalInteractions)));
+    if (visitsEl && typeof data.visits === "number") {
+      visitsEl.textContent = String(Math.max(0, Math.floor(data.visits)));
     }
-
+    if (usesEl && typeof data.uses === "number") {
+      usesEl.textContent = String(Math.max(0, Math.floor(data.uses)));
+    }
     if (updatedEl && typeof data.lastUpdated === "string") {
       updatedEl.textContent = `Act.: ${data.lastUpdated.slice(0, 10)}`;
     }
-
     if (listEl && Array.isArray(data.recentLogs)) {
       listEl.textContent = "";
       data.recentLogs.slice(0, 15).forEach((item) => {

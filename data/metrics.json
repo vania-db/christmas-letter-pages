@@ -1,10 +1,14 @@
 {
-  "totalInteractions": 0,
-  "lastUpdated": "2026-12-13T00:00:00Z",
+  "visits": 0,
+  "uses": 0,
+  "lettersCreated": 0,
+  "lettersOpened": 0,
+  "lastUpdated": "2026-12-19T00:00:00Z",
   "recentLogs": [
     {
+      "type": "init",
       "action": "Proyecto inicializado en GitHub Pages",
-      "timestamp": "2026-12-13T00:00:00Z"
+      "timestamp": "2026-12-19T00:00:00Z"
     }
   ]
 }
