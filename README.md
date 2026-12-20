@@ -1,27 +1,21 @@
-# 🎄 Noel Holo-Card (v1.1 — Static 3D GitHub Pages)
+# 🎄 Christmas letter pages (v1.2 — Static 3D GitHub Pages)
 
-Aplicación web estática desplegada en **GitHub Pages** para redactar cartas de Navidad interactivas con estilo ilustrado y futurista, animaciones 3D automáticas, selector de emojis y apertura automática de la caja con moño tras validar un código secreto.
+Aplicación web estática desplegada en **GitHub Pages** para redactar cartas navideñas profundas con emojis, protección por código secreto, apertura automática de caja con moño, animaciones 3D automáticas, música de fondo, exportación a PDF/impresión y métricas acumuladas en el repositorio.
 
-Diseñada como **v1 estática** (sin servidor ni base de datos) y preparada para evolucionar hacia persistencia multiusuario y funciones de pago en futuras versiones.
+Diseñada como **v1 estática** (sin servidor ni base de datos propia) y concebida para escalar hacia gestión multiusuario y funciones de pago en futuras versiones.
 
 ---
 
 ## ✨ Funcionalidades
 
-* **Estilo ilustrado + futurista:** diseño de papel navideño con medallón de Papá Noel, bastones de caramelo y adornos inferiores combinado con rejilla y resplandor futuristas.
-* **Animaciones 3D automáticas:** escenario con Three.js (anillo holográfico, adornos orbitando y nieve 3D) e inclinación/flotación automática continua sin necesidad de pulsar botones extra.
-* **Selector de emojis:** inserción rápida de emojis navideños y afectivos directamente en el mensaje.
-* **Código secreto y apertura automática del moño:** la carta se desbloquea con el código definido por el remitente y el moño/caja se abre de forma automática.
-* **Seguridad en frontend estático:** política `Content-Security-Policy` restrictiva (`'self'`), `three.module.js` alojado localmente sin depender de CDNs externos, renderizado seguro con `.textContent` y validación estricta de campos y longitudes.
-
----
-
-## 🛠️ Stack Técnico
-
-* **HTML5** (estructura de vistas de creación y lectura + CSP)
-* **CSS3** (animaciones 3D `@keyframes`, variables CSS, diseño responsive)
-* **JavaScript (ES Modules + Three.js local)** (codificación/decodificación UTF-8 URL-safe, validación de datos, escena 3D)
-* **GitHub Pages** (alojamiento estático)
+* **Estética ilustrada + futurista:** papel navideño con medallón de Papá Noel, bastones de caramelo y adornos inferiores combinado con rejilla y resplandor futuristas.
+* **Animaciones 3D automáticas:** escenario con Three.js local e inclinación/flotación automática continua sin necesidad de pulsar botones extra para animar.
+* **Cartas profundas (hasta 6 000 caracteres):** contador en tiempo real, plantillas iniciales, borrador en `sessionStorage`, atajo `Ctrl/Cmd + Enter` y aviso si el enlace supera los 2 500 caracteres.
+* **Sello SHA-256 y escritura progresiva:** firma corta verificable con Web Crypto API y revelación progresiva del texto (con opción de completar al instante tocando la carta).
+* **Caja con moño automática, música y PDF/impresión:** al validar el código secreto se abre el moño automáticamente, se activa la música de fondo y aparece el aviso *"No olvides guardar esta carta, después se borrará"* junto al botón para guardar en PDF o imprimir.
+* **Compartir enlace:** botones **Copiar** y **Enviar enlace** (uso de Web Share API cuando está disponible o `mailto:` como respaldo).
+* **Métricas acumuladas en GitHub:** lectura de `data/metrics.json` y actualización vía GitHub Actions (`.github/workflows/update-metrics.yml`) sin exponer tokens en el frontend.
+* **Seguridad estática:** política `Content-Security-Policy` (`'self'`), `three.module.js` local, renderizado seguro mediante `.textContent` y validación estricta de tipos y longitudes.
 
 ---
 
@@ -29,6 +23,11 @@ Diseñada como **v1 estática** (sin servidor ni base de datos) y preparada para
 
 ```text
 noel-holo-card/
+├── .github/
+│   └── workflows/
+│       └── update-metrics.yml
+├── data/
+│   └── metrics.json
 ├── index.html
 ├── style.css
 ├── app.js

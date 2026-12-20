@@ -2,7 +2,15 @@ import * as THREE from "./three.module.js";
 
 const MAX_NAME = 80;
 const MAX_CODE = 32;
-const MAX_MSG = 2000;
+const MAX_MSG = 6000;
+const DRAFT_KEY = "noel_holo_draft_v1";
+
+const TEMPLATES = {
+  profunda:
+    "Este año ha estado lleno de aprendizajes, silencios que nos enseñaron y momentos que guardo con todo mi afecto. Quería detenerme un instante para agradecerte lo que has significado y desearte una Navidad serena y luminosa.",
+  gratitud:
+    "A veces el día a día nos lleva rápido y dejamos para después lo que más importa. Hoy quería escribirte con calma para recordarte cuánto valoro nuestra historia y lo que compartimos."
+};
 
 function isValidPayload(data) {
   if (!data || typeof data !== "object") return false;
@@ -16,6 +24,9 @@ function isValidPayload(data) {
   return true;
 }
 
+/* =========================================================
+   1. ESCENA 3D AUTOMÁTICA CON THREE.JS
+   ========================================================= */
 function initAutoScene3D() {
   const canvas = document.getElementById("scene-3d");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -128,46 +139,9 @@ function initAutoScene3D() {
 
 initAutoScene3D();
 
-function encodePayload(obj) {
-  if (!isValidPayload(obj)) {
-    throw new Error("Datos de carta no válidos.");
-  }
-  const bytes = new TextEncoder().encode(JSON.stringify(obj));
-  let binary = "";
-  bytes.forEach((b) => (binary += String.fromCharCode(b)));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function decodePayload(token) {
-  if (typeof token !== "string" || token.length === 0 || token.length > 6000) {
-    throw new Error("Token inválido.");
-  }
-  let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
-  while (base64.length % 4) base64 += "=";
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  const parsed = JSON.parse(new TextDecoder().decode(bytes));
-  if (!isValidPayload(parsed)) {
-    throw new Error("Contenido de carta no válido.");
-  }
-  return parsed;
-}
-
-function dropAutoParticles(symbols, total = 35) {
-  for (let i = 0; i < total; i++) {
-    const el = document.createElement("span");
-    el.className = "auto-particle";
-    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    el.style.left = Math.random() * 100 + "vw";
-    el.style.fontSize = (Math.random() * 12 + 12) + "px";
-    const dur = Math.random() * 2 + 2.2;
-    el.style.animationDuration = dur + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), dur * 1000);
-  }
-
-  // --- MÚSICA NAVIDEÑA DE FONDO (WEBAUDIO + MP3 LOCAL OPCIONAL) ---
+/* =========================================================
+   2. MÚSICA NAVIDEÑA DE FONDO (WEBAUDIO + MP3 LOCAL OPCIONAL)
+   ========================================================= */
 const musicController = (() => {
   const btn = document.getElementById("music-btn");
   let playing = false;
@@ -263,9 +237,162 @@ const musicController = (() => {
 
   return { start, stop };
 })();
+
+/* =========================================================
+   3. MODO CALMA + BARRA DE PROGRESO DE LECTURA
+   ========================================================= */
+(() => {
+  const calmBtn = document.getElementById("calm-mode-btn");
+  const indicator = document.getElementById("calm-indicator");
+  const progressBar = document.getElementById("reading-progress");
+
+  if (calmBtn && indicator) {
+    calmBtn.addEventListener("click", () => {
+      const active = document.body.classList.toggle("calm-mode");
+      calmBtn.setAttribute("aria-pressed", String(active));
+      indicator.classList.toggle("hidden", !active);
+      indicator.textContent = active
+        ? "🫁 Modo calma activo: inhala suavemente 4 s... exhala 4 s..."
+        : "";
+    });
+  }
+
+  if (progressBar) {
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      progressBar.style.width = `${pct}%`;
+    }, { passive: true });
+  }
+})();
+
+/* =========================================================
+   4. MÉTRICAS ACUMULADAS EN GITHUB (data/metrics.json)
+   ========================================================= */
+async function loadGlobalMetrics() {
+  const countEl = document.getElementById("global-interaction-count");
+  const updatedEl = document.getElementById("metrics-updated");
+  const listEl = document.getElementById("global-metrics-list");
+
+  try {
+    const res = await fetch("./data/metrics.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (countEl && typeof data.totalInteractions === "number") {
+      countEl.textContent = String(Math.max(0, Math.floor(data.totalInteractions)));
+    }
+
+    if (updatedEl && typeof data.lastUpdated === "string") {
+      updatedEl.textContent = `Act.: ${data.lastUpdated.slice(0, 10)}`;
+    }
+
+    if (listEl && Array.isArray(data.recentLogs)) {
+      listEl.textContent = "";
+      data.recentLogs.slice(0, 15).forEach((item) => {
+        if (!item || typeof item.action !== "string") return;
+        const li = document.createElement("li");
+        li.className = "metrics-item";
+
+        const actionSpan = document.createElement("span");
+        actionSpan.textContent = item.action.slice(0, 90);
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "metrics-time";
+        timeSpan.textContent = typeof item.timestamp === "string"
+          ? item.timestamp.slice(0, 16).replace("T", " ")
+          : "";
+
+        li.appendChild(actionSpan);
+        li.appendChild(timeSpan);
+        listEl.appendChild(li);
+      });
+    }
+  } catch {}
 }
 
-dropAutoParticles(["❄️", "✨", "🎄"], 22);
+loadGlobalMetrics();
+
+/* =========================================================
+   5. SELLO SHA-256, CODIFICACIÓN, ESCRITURA PROGRESIVA Y FLUJO
+   ========================================================= */
+async function generateCardSeal(payload) {
+  const raw = `${payload.to}|${payload.from}|${payload.code}|${payload.msg}`;
+  const data = new TextEncoder().encode(raw);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashHex = Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return hashHex.slice(0, 12).toUpperCase();
+}
+
+function encodePayload(obj) {
+  if (!isValidPayload(obj)) {
+    throw new Error("Datos de carta no válidos.");
+  }
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let binary = "";
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodePayload(token) {
+  if (typeof token !== "string" || token.length === 0 || token.length > 20000) {
+    throw new Error("Token inválido.");
+  }
+  let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+  while (base64.length % 4) base64 += "=";
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  if (!isValidPayload(parsed)) {
+    throw new Error("Contenido de carta no válido.");
+  }
+  return parsed;
+}
+
+function dropAutoParticles(symbols, total = 35) {
+  for (let i = 0; i < total; i++) {
+    const el = document.createElement("span");
+    el.className = "auto-particle";
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.fontSize = (Math.random() * 12 + 12) + "px";
+    const dur = Math.random() * 2 + 2.2;
+    el.style.animationDuration = dur + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000);
+  }
+}
+
+function typeMessage(element, text, speed = 16) {
+  element.textContent = "";
+  let i = 0;
+  let skipped = false;
+
+  const finishNow = () => {
+    skipped = true;
+    element.textContent = text;
+    element.removeEventListener("click", finishNow);
+  };
+
+  element.addEventListener("click", finishNow);
+
+  function step() {
+    if (skipped) return;
+    if (i < text.length) {
+      element.textContent += text[i];
+      i++;
+      setTimeout(step, speed);
+    } else {
+      element.removeEventListener("click", finishNow);
+    }
+  }
+  step();
+}
+
+dropAutoParticles(["❄️", "✨", "🎄"], 20);
 
 const params = new URLSearchParams(window.location.search);
 const encodedData = params.get("d");
@@ -276,7 +403,69 @@ const viewerView = document.getElementById("viewer-view");
 if (!encodedData) {
   creatorView.classList.remove("hidden");
 
+  const recipientInput = document.getElementById("recipient");
+  const senderInput = document.getElementById("sender");
+  const codeInput = document.getElementById("secret-code");
+  const templateSelect = document.getElementById("template-select");
   const textarea = document.getElementById("message");
+  const counterEl = document.getElementById("char-counter");
+  const clearDraftBtn = document.getElementById("clear-draft-btn");
+
+  const updateCounter = () => {
+    const len = textarea.value.length;
+    counterEl.textContent = `${len} / ${MAX_MSG}`;
+    counterEl.classList.toggle("near-limit", len > MAX_MSG * 0.9);
+  };
+
+  const persistDraft = () => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        to: recipientInput.value,
+        from: senderInput.value,
+        code: codeInput.value,
+        msg: textarea.value
+      }));
+    } catch {}
+  };
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (typeof saved.to === "string") recipientInput.value = saved.to.slice(0, MAX_NAME);
+      if (typeof saved.from === "string") senderInput.value = saved.from.slice(0, MAX_NAME);
+      if (typeof saved.code === "string") codeInput.value = saved.code.slice(0, MAX_CODE);
+      if (typeof saved.msg === "string") textarea.value = saved.msg.slice(0, MAX_MSG);
+    }
+  } catch {}
+
+  updateCounter();
+
+  [recipientInput, senderInput, codeInput, textarea].forEach((el) => {
+    el.addEventListener("input", () => {
+      if (el === textarea) updateCounter();
+      persistDraft();
+    });
+  });
+
+  templateSelect.addEventListener("change", () => {
+    const chosen = TEMPLATES[templateSelect.value];
+    if (chosen && chosen.length <= MAX_MSG) {
+      textarea.value = chosen;
+      updateCounter();
+      persistDraft();
+    }
+  });
+
+  clearDraftBtn.addEventListener("click", () => {
+    recipientInput.value = "";
+    senderInput.value = "";
+    codeInput.value = "";
+    textarea.value = "";
+    templateSelect.value = "";
+    updateCounter();
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+  });
+
   document.querySelectorAll(".emoji-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const emoji = btn.dataset.emoji;
@@ -289,6 +478,8 @@ if (!encodedData) {
         textarea.focus();
         const pos = start + emoji.length;
         textarea.setSelectionRange(pos, pos);
+        updateCounter();
+        persistDraft();
       }
     });
   });
@@ -296,10 +487,69 @@ if (!encodedData) {
   const form = document.getElementById("letter-form");
   const creatorError = document.getElementById("creator-error");
   const shareBox = document.getElementById("share-box");
+  const cardSealEl = document.getElementById("card-seal");
   const shareLink = document.getElementById("share-link");
   const copyBtn = document.getElementById("copy-btn");
   const sendBtn = document.getElementById("send-btn");
-  const shareFeedback = document.getElementById("share-feedback");
+  const urlWarningEl = document.getElementById("url-length-warning");
+  const shareFeedbackEl = document.getElementById("share-feedback");
+
+  textarea.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else {
+        form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+    }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    creatorError.classList.add("hidden");
+    shareFeedbackEl.classList.add("hidden");
+
+    const payload = {
+      to: recipientInput.value.trim(),
+      from: senderInput.value.trim(),
+      code: codeInput.value.trim().toUpperCase(),
+      msg: textarea.value.trim()
+    };
+
+    try {
+      const token = encodePayload(payload);
+      const seal = await generateCardSeal(payload);
+      const fullUrl = `${window.location.origin}${window.location.pathname}?d=${token}`;
+
+      cardSealEl.textContent = seal;
+      shareLink.value = fullUrl;
+      shareBox.classList.remove("hidden");
+
+      if (fullUrl.length > 2500) {
+        urlWarningEl.textContent =
+          `Nota: tu carta es larga y el enlace mide ${fullUrl.length} caracteres. Si algún chat lo recorta, copia o envía por correo.`;
+        urlWarningEl.classList.remove("hidden");
+      } else {
+        urlWarningEl.textContent = "";
+        urlWarningEl.classList.add("hidden");
+      }
+
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+    } catch {
+      creatorError.textContent = "Revisa los campos: el mensaje no puede superar los 6 000 caracteres.";
+      creatorError.classList.remove("hidden");
+    }
+  });
+
+  copyBtn.addEventListener("click", () => {
+    if (!shareLink.value) return;
+    navigator.clipboard.writeText(shareLink.value);
+    copyBtn.textContent = "¡Copiado!";
+    shareFeedbackEl.textContent = "Enlace copiado al portapapeles.";
+    shareFeedbackEl.classList.remove("hidden");
+    setTimeout(() => (copyBtn.textContent = "Copiar"), 1800);
+  });
 
   sendBtn.addEventListener("click", async () => {
     const url = shareLink.value;
@@ -312,46 +562,19 @@ if (!encodedData) {
           text: "Tienes una carta de Navidad esperándote:",
           url
         });
-        shareFeedback.textContent = "Enlace compartido.";
-        shareFeedback.classList.remove("hidden");
+        shareFeedbackEl.textContent = "Enlace compartido.";
+        shareFeedbackEl.classList.remove("hidden");
         return;
       } catch (err) {
         if (err && err.name === "AbortError") return;
       }
     }
 
-    const mailSubject = encodeURIComponent("Tienes una carta de Navidad");
-    const mailBody = encodeURIComponent(`Abre tu carta de Navidad aquí:\n${url}`);
-    window.location.href = `mailto:?subject=${mailSubject}&body=${mailBody}`;
-    shareFeedback.textContent = "Se abrió tu gestor de correo para enviar el enlace.";
-    shareFeedback.classList.remove("hidden");
-  });
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    creatorError.classList.add("hidden");
-
-    const payload = {
-      to: document.getElementById("recipient").value.trim(),
-      from: document.getElementById("sender").value.trim(),
-      code: document.getElementById("secret-code").value.trim().toUpperCase(),
-      msg: textarea.value.trim()
-    };
-
-    try {
-      const token = encodePayload(payload);
-      shareLink.value = `${window.location.origin}${window.location.pathname}?d=${token}`;
-      shareBox.classList.remove("hidden");
-    } catch {
-      creatorError.textContent = "Revisa los campos: el mensaje no puede superar los 2000 caracteres.";
-      creatorError.classList.remove("hidden");
-    }
-  });
-
-  copyBtn.addEventListener("click", () => {
-    navigator.clipboard.writeText(shareLink.value);
-    copyBtn.textContent = "¡Copiado!";
-    setTimeout(() => (copyBtn.textContent = "Copiar"), 1800);
+    const subj = encodeURIComponent("Tienes una carta de Navidad");
+    const body = encodeURIComponent(`Abre tu carta de Navidad aquí:\n${url}`);
+    window.location.href = `mailto:?subject=${subj}&body=${body}`;
+    shareFeedbackEl.textContent = "Se abrió tu aplicación de correo para enviar el enlace.";
+    shareFeedbackEl.classList.remove("hidden");
   });
 } else {
   viewerView.classList.remove("hidden");
@@ -370,44 +593,44 @@ if (!encodedData) {
   const autoGiftBox = document.getElementById("auto-gift-box");
   const letterContent = document.getElementById("letter-content");
   const unlockForm = document.getElementById("unlock-form");
-  const codeInput = document.getElementById("code-input");
+  const unlockCodeInput = document.getElementById("code-input");
   const errorMsg = document.getElementById("error-msg");
+  const printPdfBtn = document.getElementById("print-pdf-btn");
 
-  unlockForm.addEventListener("submit", (e) => {
+  unlockForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!letterData) return;
 
-    if (codeInput.value.trim().toUpperCase() === letterData.code) {
+    if (unlockCodeInput.value.trim().toUpperCase() === letterData.code) {
       errorMsg.classList.add("hidden");
       lockScreen.classList.add("hidden");
       autoBowStage.classList.remove("hidden");
-
-      // Arranca música de fondo tras validar el código correcto
       musicController.start();
 
-      const printPdfBtn = document.getElementById("print-pdf-btn");
-      if (printPdfBtn) {
-        printPdfBtn.addEventListener("click", () => {
-          window.print();
-        });
-      }
-    
       setTimeout(() => {
         autoGiftBox.classList.add("open");
         dropAutoParticles(["🎀", "✨", "🎁"], 25);
       }, 450);
 
-      setTimeout(() => {
+      setTimeout(async () => {
+        const seal = await generateCardSeal(letterData);
         document.getElementById("view-recipient").textContent = letterData.to;
-        document.getElementById("view-message").textContent = letterData.msg;
         document.getElementById("view-sender").textContent = letterData.from;
+        document.getElementById("view-seal").textContent = seal;
 
         autoBowStage.classList.add("hidden");
         letterContent.classList.remove("hidden");
+        typeMessage(document.getElementById("view-message"), letterData.msg, 14);
         dropAutoParticles(["🎉", "❄️", "❤️", "✨", "🎅"], 45);
       }, 1350);
     } else {
       errorMsg.classList.remove("hidden");
     }
   });
+
+  if (printPdfBtn) {
+    printPdfBtn.addEventListener("click", () => {
+      window.print();
+    });
+  }
 }
