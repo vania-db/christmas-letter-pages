@@ -40,158 +40,41 @@ function initAutoScene3D() {
   scene.add(new THREE.AmbientLight(0xcfe8ff, 1.15));
 
   const warmLight = new THREE.DirectionalLight(0xffe699, 2.1);
-  war/* =========================================================
-   1. ESCENA 3D AUTOMÁTICA CON OBJETOS NAVIDEÑOS
-      (Gorros, Muñecos de nieve, Galletas y Renos)
-   ========================================================= */
-function createSantaHat(mats) {
-  const group = new THREE.Group();
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.58, 16), mats.red);
-  cone.position.y = 0.28;
-  cone.rotation.z = -0.18;
-
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 10, 20), mats.white);
-  trim.rotation.x = Math.PI / 2;
-
-  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), mats.white);
-  pom.position.set(0.08, 0.57, 0);
-
-  group.add(cone, trim, pom);
-  return group;
-}
-
-function createSnowman(mats) {
-  const group = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), mats.white);
-  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), mats.white);
-  torso.position.y = 0.34;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), mats.white);
-  head.position.y = 0.6;
-
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.14, 10), mats.orange);
-  nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, 0.6, 0.15);
-
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 8, 16), mats.red);
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 0.49;
-
-  group.add(base, torso, head, nose, scarf);
-  return group;
-}
-
-function createGingerbread(mats) {
-  const group = new THREE.Group();
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 16), mats.cookie);
-  head.rotation.x = Math.PI / 2;
-  head.position.y = 0.28;
-
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.07), mats.cookie);
-
-  const armGeo = new THREE.CapsuleGeometry(0.055, 0.22, 6, 8);
-  const arms = new THREE.Mesh(armGeo, mats.cookie);
-  arms.rotation.z = Math.PI / 2;
-  arms.position.y = 0.08;
-
-  const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.16, 6, 8), mats.cookie);
-  leftLeg.position.set(-0.08, -0.22, 0);
-  const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.16, 6, 8), mats.cookie);
-  rightLeg.position.set(0.08, -0.22, 0);
-
-  const button1 = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), mats.red);
-  button1.position.set(0, 0.06, 0.045);
-  const button2 = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), mats.green);
-  button2.position.set(0, -0.05, 0.045);
-
-  group.add(head, body, arms, leftLeg, rightLeg, button1, button2);
-  return group;
-}
-
-function createReindeer(mats) {
-  const group = new THREE.Group();
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), mats.brown);
-  head.scale.set(0.95, 1.0, 1.15);
-
-  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), mats.tan);
-  snout.position.set(0, -0.06, 0.19);
-
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), mats.red);
-  nose.position.set(0, -0.02, 0.29);
-
-  const antlerGeo = new THREE.CylinderGeometry(0.022, 0.03, 0.34, 8);
-  const leftAntler = new THREE.Mesh(antlerGeo, mats.darkWood);
-  leftAntler.position.set(-0.14, 0.24, 0);
-  leftAntler.rotation.z = 0.4;
-
-  const rightAntler = new THREE.Mesh(antlerGeo, mats.darkWood);
-  rightAntler.position.set(0.14, 0.24, 0);
-  rightAntler.rotation.z = -0.4;
-
-  group.add(head, snout, nose, leftAntler, rightAntler);
-  return group;
-}
-
-function initAutoScene3D() {
-  const canvas = document.getElementById("scene-3d");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 0.6, 8.6);
-
-  scene.add(new THREE.AmbientLight(0xdbeafe, 1.25));
-
-  const warmLight = new THREE.DirectionalLight(0xffe699, 2.2);
-  warmLight.position.set(4, 6, 6);
+  warmLight.position.set(4, 6, 5);
   scene.add(warmLight);
 
-  const holoLight = new THREE.DirectionalLight(0x5ce1e6, 1.2);
+  const holoLight = new THREE.DirectionalLight(0x5ce1e6, 1.4);
   holoLight.position.set(-5, -2, 4);
   scene.add(holoLight);
 
-  const mats = {
-    red: new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.45 }),
-    white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }),
-    orange: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 }),
-    cookie: new THREE.MeshStandardMaterial({ color: 0xb4652f, roughness: 0.85 }),
-    green: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 }),
-    brown: new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.75 }),
-    tan: new THREE.MeshStandardMaterial({ color: 0xd6a57c, roughness: 0.7 }),
-    darkWood: new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 })
-  };
-
-  // Aro futurista sutil detrás de la carta
   const holoRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.8, 0.025, 16, 100),
+    new THREE.TorusGeometry(2.6, 0.03, 16, 100),
     new THREE.MeshStandardMaterial({
       color: 0x5ce1e6,
       emissive: 0x1b6ca8,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.6,
       roughness: 0.2,
       metalness: 0.8
     })
   );
-  holoRing.position.set(0, 0.2, -2.6);
+  holoRing.position.set(0, 0.2, -2.5);
   scene.add(holoRing);
 
-  // Figuras navideñas 3D orbitando automáticamente
-  const builders = [createSantaHat, createSnowman, createGingerbread, createReindeer];
-  const floatingItems = [];
+  const ornaments = [];
+  const ornamentColors = [0xd62828, 0xf4c430, 0x2a9d8f, 0x5ce1e6];
   for (let i = 0; i < 8; i++) {
-    const obj = builders[i % builders.length](mats);
-    scene.add(obj);
-    floatingItems.push({
-      mesh: obj,
-      angle: (i / 8) * Math.PI * 2,
-      radius: 3.8 + (i % 2) * 0.65,
-      speed: 0.22 + (i % 3) * 0.04,
-      yOffset: (i % 2 === 0 ? 1 : -1) * 0.7
-    });
+    const mesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({
+        color: ornamentColors[i % ornamentColors.length],
+        roughness: 0.3,
+        metalness: 0.5
+      })
+    );
+    scene.add(mesh);
+    ornaments.push({ mesh, angle: (i / 8) * Math.PI * 2, radius: 3.4 + (i % 2) * 0.7 });
   }
 
-  // Nieve 3D continua
   const count = 380;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -225,16 +108,16 @@ function initAutoScene3D() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    holoRing.rotation.x = Math.sin(t * 0.45) * 0.3;
-    holoRing.rotation.y = t * 0.22;
+    holoRing.rotation.x = Math.sin(t * 0.5) * 0.35;
+    holoRing.rotation.y = t * 0.25;
 
-    floatingItems.forEach((item, idx) => {
-      const a = item.angle + t * item.speed;
+    ornaments.forEach((item, idx) => {
+      const a = item.angle + t * 0.32;
       item.mesh.position.x = Math.cos(a) * item.radius;
-      item.mesh.position.y = item.yOffset + Math.sin(t * 1.1 + idx) * 0.9;
-      item.mesh.position.z = Math.sin(a) * 1.6 - 1.2;
-      item.mesh.rotation.y = t * 0.85 + idx;
-      item.mesh.rotation.z = Math.sin(t * 1.2 + idx) * 0.14;
+      item.mesh.position.y = Math.sin(a * 1.4 + idx) * 1.8;
+      item.mesh.position.z = Math.sin(a) * 1.5 - 1.2;
+      item.mesh.rotation.y = t * 1.5;
+      item.mesh.rotation.x = t * 1.1;
     });
 
     const arr = snowGeo.attributes.position.array;
@@ -245,8 +128,8 @@ function initAutoScene3D() {
     }
     snowGeo.attributes.position.needsUpdate = true;
 
-    camera.position.x += (pointerX * 0.7 - camera.position.x) * 0.05;
-    camera.position.y += (0.6 - pointerY * 0.4 - camera.position.y) * 0.05;
+    camera.position.x += (pointerX * 0.75 - camera.position.x) * 0.05;
+    camera.position.y += (0.6 - pointerY * 0.45 - camera.position.y) * 0.05;
     camera.lookAt(0, 0.2, 0);
 
     renderer.render(scene, camera);
@@ -254,6 +137,7 @@ function initAutoScene3D() {
   animate();
 }
 
+initAutoScene3D();
 
 /* =========================================================
    2. MÚSICA NAVIDEÑA DE FONDO (WEBAUDIO + MP3 LOCAL OPCIONAL)
