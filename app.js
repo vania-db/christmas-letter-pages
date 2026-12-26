@@ -192,9 +192,7 @@ function applyLanguage(lang) {
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
-    if (key && t[key]) {
-      el.textContent = t[key];
-    }
+    if (key && t[key]) el.textContent = t[key];
   });
 
   const musicBtn = document.getElementById("music-btn");
@@ -213,14 +211,9 @@ function applyLanguage(lang) {
 }
 
 document.querySelectorAll(".lang-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    applyLanguage(btn.dataset.lang || "es");
-  });
+  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang || "es"));
 });
 
-/* =========================================================
-   1. ESCENA 3D CON SPRITES NAVIDEÑOS LOCALES + NIEVE
-   ========================================================= */
 function initAutoScene3D() {
   const canvas = document.getElementById("scene-3d");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -236,14 +229,13 @@ function initAutoScene3D() {
   warmLight.position.set(4, 6, 5);
   scene.add(warmLight);
 
-  // Decoración navideña flotante usando tus imágenes locales
   const loader = new THREE.TextureLoader();
   const spriteFiles = [
-    "assets/3d/cookie-3d.png",
-    "assets/3d/boot-3d.png",
-    "assets/3d/hat-3d.png",
-    "assets/3d/reindeer-3d.png",
-    "assets/3d/ornament-3d.png"
+    "./assets/3d/cookie-3d.png",
+    "./assets/3d/boot-3d.png",
+    "./assets/3d/hat-3d.png",
+    "./assets/3d/reindeer-3d.png",
+    "./assets/3d/ornament-3d.png"
   ];
 
   const floatingDecor = [];
@@ -278,22 +270,13 @@ function initAutoScene3D() {
         group.add(sprite);
       },
       undefined,
-      () => {
-        // Mantiene fallbackMesh si falta la imagen
-      }
+      () => {}
     );
 
     scene.add(group);
-    floatingDecor.push({
-      group,
-      baseX,
-      baseY,
-      speed: 0.6 + (i % 4) * 0.2,
-      phase: i * 1.1
-    });
+    floatingDecor.push({ group, baseX, baseY, speed: 0.6 + (i % 4) * 0.2, phase: i * 1.1 });
   }
 
-  // Nieve 3D continua
   const count = 420;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -352,9 +335,6 @@ function initAutoScene3D() {
 
 initAutoScene3D();
 
-/* =========================================================
-   2. MÚSICA NAVIDEÑA DE FONDO
-   ========================================================= */
 const musicController = (() => {
   const btn = document.getElementById("music-btn");
   let audioCtx = null;
@@ -362,7 +342,7 @@ const musicController = (() => {
   let localAudio = null;
   let hasLocalAudio = false;
 
-  const probe = new Audio("assets/audio/villancico.mp3");
+  const probe = new Audio("./assets/audio/villancico.mp3");
   probe.loop = true;
   probe.volume = 0.35;
   probe.addEventListener("canplaythrough", () => {
@@ -440,16 +420,10 @@ const musicController = (() => {
     }
   }
 
-  if (btn) {
-    btn.addEventListener("click", () => (musicPlaying ? stop() : start()));
-  }
-
+  if (btn) btn.addEventListener("click", () => (musicPlaying ? stop() : start()));
   return { start, stop };
 })();
 
-/* =========================================================
-   3. PROGRESO DE LECTURA + VALIDACIÓN + SELLO SHA-256
-   ========================================================= */
 (() => {
   const progressBar = document.getElementById("reading-progress");
   if (!progressBar) return;
@@ -541,9 +515,6 @@ function typeMessage(element, text, speed = 15) {
   step();
 }
 
-/* =========================================================
-   4. LÓGICA PRINCIPAL (CREADOR vs VISOR + UNDO/REDO + DEMO)
-   ========================================================= */
 const params = new URLSearchParams(window.location.search);
 const encodedData = params.get("d");
 const isDemo = params.get("demo") === "1";
@@ -568,7 +539,6 @@ if (!encodedData && !isDemo) {
   const redoBtn = document.getElementById("redo-btn");
   const demoBtn = document.getElementById("demo-btn");
 
-  // Pila Undo/Redo (Ctrl+Z / Ctrl+Y)
   let undoStack = [""];
   let redoStack = [];
 
@@ -667,7 +637,6 @@ if (!encodedData && !isDemo) {
     persistDraft();
   });
 
-  // Al elegir "Escribir desde cero", limpia el campo y guarda el estado previo en undoStack
   templateSelect.addEventListener("change", () => {
     const val = templateSelect.value;
     pushSnapshot(textarea.value);

@@ -8,7 +8,7 @@
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';"
   />
   <title>Noel Holo-Card — Carta de Navidad 3D</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div id="reading-progress" class="reading-progress no-print" aria-hidden="true"></div>
@@ -16,7 +16,6 @@
   <div class="holo-grid no-print" aria-hidden="true"></div>
 
   <main class="stage-3d">
-    <!-- Barra superior: Traduction visible + Música -->
     <div class="top-controls no-print">
       <div class="lang-switch" role="group" aria-label="Traduction / Idioma">
         <span class="lang-label" id="lang-label-text">Traduction:</span>
@@ -29,15 +28,14 @@
       </button>
     </div>
 
-    <!-- VISTA 1: CREAR CARTA -->
     <section id="creator-view" class="holo-frame hidden">
       <div class="illustrated-sheet creator-sheet">
         <div class="santa-medallion">
           <img
-            src="assets/3d/santa-3d.png"
+            src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -148,16 +146,14 @@
       </div>
     </section>
 
-    <!-- VISTA 2: LECTURA DE CARTA -->
     <section id="viewer-view" class="holo-frame hidden">
-      <!-- Paso A: Código secreto -->
       <div id="lock-screen" class="illustrated-sheet compact-sheet">
         <div class="santa-medallion small">
           <img
-            src="assets/3d/santa-3d.png"
+            src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -176,7 +172,6 @@
         </p>
       </div>
 
-      <!-- Paso B: Apertura automática de moño -->
       <div id="auto-bow-stage" class="illustrated-sheet compact-sheet hidden">
         <h2 data-i18n="openingTitle">Abriendo tu regalo...</h2>
         <p class="sheet-subtitle" data-i18n="openingSubtitle">
@@ -194,7 +189,6 @@
         </div>
       </div>
 
-      <!-- Paso C: Carta abierta + PDF navideño -->
       <article id="letter-content" class="illustrated-sheet letter-sheet auto-tilt-3d hidden">
         <div class="print-garland print-only" aria-hidden="true">
           🎄 ✦ 🎅 ✦ ❄️ ✦ 🎁 ✦ 🦌 ✦ 🌟 ✦ 🍪 ✦ 🎄
@@ -202,10 +196,10 @@
 
         <div class="santa-medallion">
           <img
-            src="assets/3d/santa-3d.png"
+            src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -250,12 +244,11 @@
         </div>
 
         <div class="letter-footer no-print">
-          <a href="index.html" class="create-another" data-i18n="createAnother">Crear otra carta</a>
+          <a href="./index.html" class="create-another" data-i18n="createAnother">Crear otra carta</a>
         </div>
       </article>
     </section>
 
-    <!-- MODAL: VISTA PREVIA PDF NAVIDEÑO -->
     <div id="pdf-preview-modal" class="pdf-modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
       <div class="pdf-modal-card">
         <div class="pdf-modal-head">
@@ -277,7 +270,6 @@
       </div>
     </div>
 
-    <!-- FOOTER DE AUTORÍA -->
     <footer class="creator-footer no-print">
       <p class="creator-credit">
         <span data-i18n="createdBy">Creado por</span> <strong>Vania DB</strong> · BTS SIO SLAM
@@ -292,6 +284,6 @@
     </footer>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
