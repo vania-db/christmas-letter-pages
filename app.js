@@ -812,3 +812,64 @@ if (!encodedData && !isDemo) {
   const pdfModal = document.getElementById("pdf-preview-modal");
   const closePreviewBtn = document.getElementById("close-preview-btn");
   const confirmPrintBtn = document.getElementById("confirm-print-btn");
+
+  unlockForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!letterData) return;
+
+    if (unlockCodeInput.value.trim().toUpperCase() === letterData.code) {
+      errorMsg.classList.add("hidden");
+      lockScreen.classList.add("hidden");
+      autoBowStage.classList.remove("hidden");
+      musicController.start();
+
+      setTimeout(() => {
+        autoGiftBox.classList.add("open");
+        dropAutoParticles(["🎀", "✨", "🎁"], 25);
+      }, 450);
+
+      setTimeout(async () => {
+        const seal = await generateCardSeal(letterData);
+        document.getElementById("view-recipient").textContent = letterData.to;
+        document.getElementById("view-sender").textContent = letterData.from;
+        document.getElementById("view-seal").textContent = seal;
+
+        autoBowStage.classList.add("hidden");
+        letterContent.classList.remove("hidden");
+        typeMessage(document.getElementById("view-message"), letterData.msg, 14);
+        dropAutoParticles(["🎉", "❄️", "❤️", "✨", "🎅"], 45);
+      }, 1350);
+    } else {
+      errorMsg.classList.remove("hidden");
+    }
+  });
+
+  if (previewPdfBtn && pdfModal) {
+    previewPdfBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!letterData) return;
+      document.getElementById("preview-recipient").textContent = letterData.to;
+      document.getElementById("preview-message").textContent = letterData.msg;
+      document.getElementById("preview-sender").textContent = letterData.from;
+      pdfModal.classList.remove("hidden");
+    });
+  }
+
+  if (closePreviewBtn && pdfModal) {
+    closePreviewBtn.addEventListener("click", () => pdfModal.classList.add("hidden"));
+  }
+
+  if (printPdfBtn) {
+    printPdfBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.print();
+    });
+  }
+  if (confirmPrintBtn) {
+    confirmPrintBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pdfModal.classList.add("hidden");
+      window.print();
+    });
+  }
+}
