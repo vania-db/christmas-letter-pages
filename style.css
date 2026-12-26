@@ -939,4 +939,8 @@ input:focus, textarea:focus, select:focus {
     top: -42px !important;
     animation: none !important;
   }
+
+  .nav-logo { overflow: hidden; padding: 0; }
+  .nav-logo-img { width: 100%; height: 100%; object-fit: cover; object-position: center 14%; display: block; }
+
 }
