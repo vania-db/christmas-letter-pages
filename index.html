@@ -7,78 +7,83 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';"
   />
-  <title>Noel Holo-Card — Carta Navideña 3D</title>
+  <title>Noel Holo-Card — Carta de Navidad 3D</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-  <canvas id="scene-3d" aria-hidden="true"></canvas>
-  <div class="holo-grid" aria-hidden="true"></div>
+  <div id="reading-progress" class="reading-progress no-print" aria-hidden="true"></div>
+  <canvas id="scene-3d" class="no-print" aria-hidden="true"></canvas>
+  <div class="holo-grid no-print" aria-hidden="true"></div>
 
   <main class="stage-3d">
+    <!-- Barra superior: Traduction visible + Música -->
     <div class="top-controls no-print">
-      <button id="calm-mode-btn" type="button" class="chip-control" aria-pressed="false">
-        🫁 Modo calma
-      </button>
+      <div class="lang-switch" role="group" aria-label="Traduction / Idioma">
+        <span class="lang-label" id="lang-label-text">Traduction:</span>
+        <button type="button" class="lang-btn active" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
       <button id="music-btn" type="button" class="chip-control" aria-pressed="false">
         🔇 Música OFF
       </button>
     </div>
 
-    <p id="calm-indicator" class="calm-indicator hidden no-print" role="status"></p>
-
     <!-- VISTA 1: CREAR CARTA -->
     <section id="creator-view" class="holo-frame hidden">
       <div class="illustrated-sheet creator-sheet">
-        <div class="santa-medallion" aria-hidden="true">
-          <div class="santa-face">
-            <div class="santa-hat"></div>
-            <div class="santa-hat-trim"></div>
-            <div class="santa-pom"></div>
-            <div class="santa-eyes"><span>•</span><span>•</span></div>
-            <div class="santa-cheeks"><span></span><span></span></div>
-            <div class="santa-nose"></div>
-            <div class="santa-beard"></div>
-          </div>
+        <div class="santa-medallion">
+          <img
+            src="assets/3d/santa-3d.png"
+            alt="Santa Claus 3D"
+            class="santa-img"
+            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+          />
         </div>
 
         <header class="sheet-header">
           <span class="holo-tag">✦ HOLO-LETTER 3D</span>
-          <h1>Carta de Navidad</h1>
-          <p class="sheet-subtitle">Escribe cartas profundas con emojis, código secreto y animación 3D automática.</p>
+          <h1 data-i18n="title">Carta de Navidad</h1>
+          <p class="sheet-subtitle" data-i18n="subtitle">
+            Escribe cartas profundas con emojis, código secreto y animación 3D automática.
+          </p>
         </header>
 
         <form id="letter-form" class="form-stack">
           <div class="grid-2">
             <div class="input-group">
-              <label for="recipient">Para</label>
+              <label for="recipient" data-i18n="labelTo">Para</label>
               <input id="recipient" type="text" maxlength="80" placeholder="Ej. Sofía" required />
             </div>
             <div class="input-group">
-              <label for="sender">De parte de</label>
-              <input id="sender" type="text" maxlength="80" placeholder="Ej. Mateo" required />
+              <label for="sender" data-i18n="labelFrom">De parte de</label>
+              <input id="sender" type="text" maxlength="80" placeholder="Ej. Vania" required />
             </div>
           </div>
 
           <div class="grid-2">
             <div class="input-group">
-              <label for="secret-code">Código secreto</label>
+              <label for="secret-code" data-i18n="labelCode">Código secreto</label>
               <input id="secret-code" type="text" maxlength="32" placeholder="Ej. ESTRELLA26" required />
             </div>
             <div class="input-group">
-              <label for="template-select">Inspiración inicial</label>
+              <label for="template-select" data-i18n="labelInspiration">Inspiración inicial</label>
               <select id="template-select">
-                <option value="">Escribir desde cero</option>
-                <option value="profunda">Carta profunda de balance</option>
-                <option value="gratitud">Carta de gratitud sincera</option>
+                <option value="" data-i18n="optScratch">Escribir desde cero</option>
+                <option value="profunda" data-i18n="optDeep">Carta profunda de balance</option>
+                <option value="gratitud" data-i18n="optGratitude">Carta de gratitud sincera</option>
               </select>
             </div>
           </div>
 
           <div class="input-group">
             <div class="label-flex">
-              <label for="message">Mensaje</label>
-              <span id="char-counter" class="mini-note">0 / 6000</span>
+              <label for="message" data-i18n="labelMessage">Mensaje</label>
+              <div class="editor-tools">
+                <button id="undo-btn" type="button" class="history-btn" title="Deshacer (Ctrl+Z)" disabled>↩</button>
+                <button id="redo-btn" type="button" class="history-btn" title="Rehacer (Ctrl+Y)" disabled>↪</button>
+                <span id="char-counter" class="mini-note">0 / 6000</span>
+              </div>
             </div>
 
             <div id="emoji-bar" class="emoji-bar" role="group" aria-label="Emojis navideños">
@@ -90,7 +95,7 @@
               <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
               <button type="button" class="emoji-btn" data-emoji="🎁">🎁</button>
               <button type="button" class="emoji-btn" data-emoji="🌟">🌟</button>
-              <button type="button" class="emoji-btn" data-emoji="🍬">🍬</button>
+              <button type="button" class="emoji-btn" data-emoji="🍪">🍪</button>
               <button type="button" class="emoji-btn" data-emoji="🥂">🥂</button>
             </div>
 
@@ -103,63 +108,80 @@
             ></textarea>
 
             <div class="form-subrow">
-              <span class="shortcut-hint">Atajo: Ctrl/Cmd + Enter</span>
-              <button id="clear-draft-btn" type="button" class="link-btn">Limpiar borrador</button>
+              <span class="shortcut-hint" data-i18n="shortcut">Atajo: Ctrl/Cmd + Enter</span>
+              <button id="clear-draft-btn" type="button" class="link-btn" data-i18n="clearDraft">
+                Limpiar borrador
+              </button>
             </div>
           </div>
 
-          <button type="submit" class="btn-festive-holo">Generar enlace mágico</button>
+          <div class="cta-row">
+            <button type="submit" class="btn-festive-holo" data-i18n="btnGenerate">
+              Generar enlace mágico
+            </button>
+            <button id="demo-btn" type="button" class="btn-demo" data-i18n="btnDemo">
+              🎯 Probar carta demo
+            </button>
+          </div>
         </form>
 
         <p id="creator-error" class="error-text hidden"></p>
 
         <div id="share-box" class="share-box hidden">
-          <p class="share-heading">✨ Enlace generado · Sello <span id="card-seal"></span></p>
+          <p class="share-heading">
+            ✨ <span data-i18n="shareHeading">Enlace generado · Sello</span> <span id="card-seal"></span>
+          </p>
           <div class="share-row">
             <input id="share-link" type="text" readonly />
-            <button id="copy-btn" type="button" class="btn-copy">Copiar</button>
-            <button id="send-btn" type="button" class="btn-send">Enviar enlace</button>
+            <button id="copy-btn" type="button" class="btn-copy" data-i18n="btnCopy">Copiar</button>
+            <button id="send-btn" type="button" class="btn-send" data-i18n="btnSend">Enviar enlace</button>
           </div>
           <p id="url-length-warning" class="url-warning hidden"></p>
           <p id="share-feedback" class="share-feedback hidden"></p>
         </div>
 
         <div class="bottom-art" aria-hidden="true">
-          <span class="art-bauble">🔴</span>
+          <span>🔴</span>
           <span class="art-holly">🌿🍓❄️✨🌿</span>
-          <span class="art-reindeer">🦌</span>
+          <span>🦌</span>
         </div>
       </div>
     </section>
 
     <!-- VISTA 2: LECTURA DE CARTA -->
     <section id="viewer-view" class="holo-frame hidden">
+      <!-- Paso A: Código secreto -->
       <div id="lock-screen" class="illustrated-sheet compact-sheet">
-        <div class="santa-medallion small" aria-hidden="true">
-          <div class="santa-face">
-            <div class="santa-hat"></div>
-            <div class="santa-hat-trim"></div>
-            <div class="santa-pom"></div>
-            <div class="santa-eyes"><span>•</span><span>•</span></div>
-            <div class="santa-cheeks"><span></span><span></span></div>
-            <div class="santa-nose"></div>
-            <div class="santa-beard"></div>
-          </div>
+        <div class="santa-medallion small">
+          <img
+            src="assets/3d/santa-3d.png"
+            alt="Santa Claus 3D"
+            class="santa-img"
+            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+          />
         </div>
 
-        <h2>Carta Sellada</h2>
-        <p class="sheet-subtitle">Introduce el código secreto para abrir el moño automáticamente.</p>
+        <h2 data-i18n="lockedTitle">Carta Sellada</h2>
+        <p class="sheet-subtitle" data-i18n="lockedSubtitle">
+          Introduce el código secreto para abrir el moño automáticamente.
+        </p>
 
         <form id="unlock-form" class="unlock-box">
           <input id="code-input" type="text" maxlength="32" placeholder="Código secreto" required />
-          <button type="submit" class="btn-festive-holo">Validar código</button>
+          <button type="submit" class="btn-festive-holo" data-i18n="btnUnlock">Validar código</button>
         </form>
-        <p id="error-msg" class="error-text hidden">Código incorrecto. Inténtalo de nuevo.</p>
+        <p id="demo-hint" class="demo-hint hidden"></p>
+        <p id="error-msg" class="error-text hidden" data-i18n="wrongCode">
+          Código incorrecto. Inténtalo de nuevo.
+        </p>
       </div>
 
+      <!-- Paso B: Apertura automática de moño -->
       <div id="auto-bow-stage" class="illustrated-sheet compact-sheet hidden">
-        <h2>Abriendo tu regalo...</h2>
-        <p class="sheet-subtitle">El moño 3D se está desatando automáticamente ✨</p>
+        <h2 data-i18n="openingTitle">Abriendo tu regalo...</h2>
+        <p class="sheet-subtitle" data-i18n="openingSubtitle">
+          El moño 3D se está desatando automáticamente ✨
+        </p>
 
         <div id="auto-gift-box" class="auto-gift-box" aria-hidden="true">
           <div class="auto-bow">
@@ -172,70 +194,103 @@
         </div>
       </div>
 
+      <!-- Paso C: Carta abierta + PDF navideño -->
       <article id="letter-content" class="illustrated-sheet letter-sheet auto-tilt-3d hidden">
-        <div class="santa-medallion" aria-hidden="true">
-          <div class="santa-face">
-            <div class="santa-hat"></div>
-            <div class="santa-hat-trim"></div>
-            <div class="santa-pom"></div>
-            <div class="santa-eyes"><span>•</span><span>•</span></div>
-            <div class="santa-cheeks"><span></span><span></span></div>
-            <div class="santa-nose"></div>
-            <div class="santa-beard"></div>
-          </div>
+        <div class="print-garland print-only" aria-hidden="true">
+          🎄 ✦ 🎅 ✦ ❄️ ✦ 🎁 ✦ 🦌 ✦ 🌟 ✦ 🍪 ✦ 🎄
+        </div>
+
+        <div class="santa-medallion">
+          <img
+            src="assets/3d/santa-3d.png"
+            alt="Santa Claus 3D"
+            class="santa-img"
+            onerror="this.style.display='none'; this.parentElement.classList.add('santa-fallback');"
+          />
         </div>
 
         <div class="candy-bar left" aria-hidden="true"></div>
         <div class="candy-bar right" aria-hidden="true"></div>
 
         <div class="letter-inner">
-          <p class="letter-salutation">Para <strong id="view-recipient"></strong>,</p>
-          <div id="view-message" class="letter-lines" title="Toca para mostrar el texto completo al instante"></div>
-          <p class="letter-closing">Con cariño,<br /><strong id="view-sender"></strong></p>
-          <p class="letter-seal-meta">Sello de autenticidad: <code id="view-seal"></code></p>
+          <p class="letter-salutation">
+            <span data-i18n="salutationPrefix">Para</span> <strong id="view-recipient"></strong>,
+          </p>
+          <div id="view-message" class="letter-lines"></div>
+          <p class="letter-closing">
+            <span data-i18n="closingText">Con cariño,</span><br /><strong id="view-sender"></strong>
+          </p>
+          <p class="letter-seal-meta">
+            <span data-i18n="sealLabel">Sello de autenticidad:</span> <code id="view-seal"></code>
+          </p>
         </div>
 
         <div class="bottom-art" aria-hidden="true">
-          <span class="art-bauble">🔴</span>
+          <span>🔴</span>
           <span class="art-holly">🌿🍓❄️✨🌿</span>
-          <span class="art-reindeer">🦌</span>
+          <span>🦌</span>
+        </div>
+
+        <div class="print-garland print-only bottom" aria-hidden="true">
+          🎅 ✦ 🎁 ✦ ❄️ ✦ 🎄 ✦ 🌟 ✦ 🦌 ✦ 🍪 ✦ 🎅
         </div>
 
         <div class="save-letter-box no-print">
-          <p class="save-warning">No olvides guardar esta carta, después se borrará.</p>
-          <button id="print-pdf-btn" type="button" class="btn-print-pdf">
-            📄 Guardar en PDF / Imprimir
-          </button>
+          <p class="save-warning" data-i18n="saveWarning">
+            No olvides guardar esta carta, después se borrará.
+          </p>
+          <div class="save-actions">
+            <button id="preview-pdf-btn" type="button" class="btn-preview-pdf" data-i18n="btnPreviewPdf">
+              👁️ Vista previa PDF
+            </button>
+            <button id="print-pdf-btn" type="button" class="btn-print-pdf" data-i18n="btnPrintPdf">
+              📄 Guardar en PDF / Imprimir
+            </button>
+          </div>
         </div>
 
         <div class="letter-footer no-print">
-          <a href="index.html" class="create-another">Crear otra carta</a>
+          <a href="index.html" class="create-another" data-i18n="createAnother">Crear otra carta</a>
         </div>
       </article>
     </section>
 
-    <!-- HISTORIAL Y CONTADOR ACUMULADO DESDE GITHUB -->
-    <section class="metrics-panel no-print" aria-label="Actividad acumulada del proyecto">
-      <div class="metrics-top">
-        <span>Interacciones acumuladas en GitHub: <strong id="global-interaction-count">0</strong></span>
-        <span id="metrics-updated" class="metrics-meta"></span>
+    <!-- MODAL: VISTA PREVIA PDF NAVIDEÑO -->
+    <div id="pdf-preview-modal" class="pdf-modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+      <div class="pdf-modal-card">
+        <div class="pdf-modal-head">
+          <h3 id="pdf-modal-title" data-i18n="pdfModalTitle">Vista previa navideña del PDF</h3>
+          <button id="close-preview-btn" type="button" class="history-btn" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="pdf-sheet-preview">
+          <div class="preview-garland">🎄 ✦ 🎅 ✦ ❄️ ✦ 🎁 ✦ 🦌 ✦ 🌟 ✦ 🎄</div>
+          <p class="preview-to"><span data-i18n="salutationPrefix">Para</span> <strong id="preview-recipient"></strong>,</p>
+          <div id="preview-message" class="preview-body"></div>
+          <p class="preview-from"><span data-i18n="closingText">Con cariño,</span><br /><strong id="preview-sender"></strong></p>
+          <div class="preview-garland bottom">🎅 ✦ 🍪 ✦ ❄️ ✦ 🎄 ✦ 🌟 ✦ 🦌 ✦ 🎅</div>
+        </div>
+        <div class="pdf-modal-actions">
+          <button id="confirm-print-btn" type="button" class="btn-print-pdf" data-i18n="btnPrintPdf">
+            📄 Guardar en PDF / Imprimir
+          </button>
+        </div>
       </div>
-      <ul id="global-metrics-list" class="metrics-list"></ul>
-    </section>
+    </div>
 
     <!-- FOOTER DE AUTORÍA -->
     <footer class="creator-footer no-print">
       <p class="creator-credit">
-        Creado por <strong>Vania D.B.</strong> · BTS SIO SLAM
+        <span data-i18n="createdBy">Creado por</span> <strong>Vania DB</strong> · BTS SIO SLAM
       </p>
       <nav class="creator-links" aria-label="Enlaces de la creadora">
         <a href="https://github.com/vania-db" target="_blank" rel="noopener noreferrer">GitHub</a>
         <span>·</span>
         <a href="https://www.linkedin.com/in/vania-dominguez-ew7" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <span>·</span>
+        <a href="https://vania-db.github.io/portfolio/index.html" target="_blank" rel="noopener noreferrer">Portfolio</a>
       </nav>
     </footer>
   </main>
-
 
   <script type="module" src="app.js"></script>
 </body>
