@@ -15,6 +15,26 @@
   <canvas id="scene-3d" class="no-print" aria-hidden="true"></canvas>
   <div class="holo-grid no-print" aria-hidden="true"></div>
 
+  <!-- Barra de menú fija en todas las vistas -->
+  <header class="top-navbar no-print" role="banner">
+    <a href="./index.html" class="nav-brand" id="nav-brand-link">
+      <span class="nav-logo" aria-hidden="true">🎄</span>
+      <span class="nav-brand-text">Noel Holo-Card</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Menú principal">
+      <button type="button" class="nav-btn" id="nav-home-btn" data-i18n="navHome">
+        Menú principal
+      </button>
+      <button type="button" class="nav-btn" id="nav-create-btn" data-i18n="navCreate">
+        Crear carta
+      </button>
+      <button type="button" class="nav-btn nav-btn-accent" id="nav-code-btn" data-i18n="navHaveCode">
+        Tengo un código
+      </button>
+    </nav>
+  </header>
+
   <main class="stage-3d">
     <div class="top-controls no-print">
       <div class="lang-switch" role="group" aria-label="Traduction / Idioma">
@@ -35,7 +55,6 @@
             src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -153,7 +172,6 @@
             src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -190,16 +208,11 @@
       </div>
 
       <article id="letter-content" class="illustrated-sheet letter-sheet auto-tilt-3d hidden">
-        <div class="print-garland print-only" aria-hidden="true">
-          🎄 ✦ 🎅 ✦ ❄️ ✦ 🎁 ✦ 🦌 ✦ 🌟 ✦ 🍪 ✦ 🎄
-        </div>
-
         <div class="santa-medallion">
           <img
             src="./assets/3d/santa-3d.png"
             alt="Santa Claus 3D"
             class="santa-img"
-            onerror="this.remove(); this.parentElement.classList.add('santa-fallback');"
           />
         </div>
 
@@ -219,14 +232,10 @@
           </p>
         </div>
 
-        <div class="bottom-art" aria-hidden="true">
+        <div class="bottom-art no-print" aria-hidden="true">
           <span>🔴</span>
           <span class="art-holly">🌿🍓❄️✨🌿</span>
           <span>🦌</span>
-        </div>
-
-        <div class="print-garland print-only bottom" aria-hidden="true">
-          🎅 ✦ 🎁 ✦ ❄️ ✦ 🎄 ✦ 🌟 ✦ 🦌 ✦ 🍪 ✦ 🎅
         </div>
 
         <div class="save-letter-box no-print">
@@ -256,11 +265,9 @@
           <button id="close-preview-btn" type="button" class="history-btn" aria-label="Cerrar">✕</button>
         </div>
         <div class="pdf-sheet-preview">
-          <div class="preview-garland">🎄 ✦ 🎅 ✦ ❄️ ✦ 🎁 ✦ 🦌 ✦ 🌟 ✦ 🎄</div>
           <p class="preview-to"><span data-i18n="salutationPrefix">Para</span> <strong id="preview-recipient"></strong>,</p>
           <div id="preview-message" class="preview-body"></div>
           <p class="preview-from"><span data-i18n="closingText">Con cariño,</span><br /><strong id="preview-sender"></strong></p>
-          <div class="preview-garland bottom">🎅 ✦ 🍪 ✦ ❄️ ✦ 🎄 ✦ 🌟 ✦ 🦌 ✦ 🎅</div>
         </div>
         <div class="pdf-modal-actions">
           <button id="confirm-print-btn" type="button" class="btn-print-pdf" data-i18n="btnPrintPdf">

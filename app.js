@@ -8,6 +8,9 @@ const VALID_LANGS = ["es", "fr", "en"];
 
 const I18N = {
   es: {
+    navHome: "Menú principal",
+    navCreate: "Crear carta",
+    navHaveCode: "Tengo un código",
     langLabel: "Traduction:",
     musicOn: "🔊 Música ON",
     musicOff: "🔇 Música OFF",
@@ -63,6 +66,9 @@ const I18N = {
     }
   },
   fr: {
+    navHome: "Menu principal",
+    navCreate: "Créer une lettre",
+    navHaveCode: "J'ai un code",
     langLabel: "Traduction :",
     musicOn: "🔊 Musique ON",
     musicOff: "🔇 Musique OFF",
@@ -118,6 +124,9 @@ const I18N = {
     }
   },
   en: {
+    navHome: "Main menu",
+    navCreate: "Create letter",
+    navHaveCode: "I have a code",
     langLabel: "Traduction:",
     musicOn: "🔊 Music ON",
     musicOff: "🔇 Music OFF",
@@ -177,6 +186,15 @@ const I18N = {
 let currentLang = "es";
 let musicPlaying = false;
 
+// Fallback de Santa Claus 3D sin onerror inline (cumple CSP script-src 'self')
+document.querySelectorAll(".santa-img").forEach((img) => {
+  img.addEventListener("error", () => {
+    const medallion = img.closest(".santa-medallion");
+    img.remove();
+    if (medallion) medallion.classList.add("santa-fallback");
+  }, { once: true });
+});
+
 function applyLanguage(lang) {
   if (!VALID_LANGS.includes(lang)) lang = "es";
   currentLang = lang;
@@ -213,6 +231,28 @@ function applyLanguage(lang) {
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => applyLanguage(btn.dataset.lang || "es"));
 });
+
+// Navegación del menú superior
+const navHomeBtn = document.getElementById("nav-home-btn");
+const navCreateBtn = document.getElementById("nav-create-btn");
+const navCodeBtn = document.getElementById("nav-code-btn");
+const baseUrlClean = `${window.location.origin}${window.location.pathname}`;
+
+if (navHomeBtn) {
+  navHomeBtn.addEventListener("click", () => {
+    window.location.href = baseUrlClean;
+  });
+}
+if (navCreateBtn) {
+  navCreateBtn.addEventListener("click", () => {
+    window.location.href = baseUrlClean;
+  });
+}
+if (navCodeBtn) {
+  navCodeBtn.addEventListener("click", () => {
+    window.location.href = `${baseUrlClean}?demo=1&lang=${currentLang}`;
+  });
+}
 
 function initAutoScene3D() {
   const canvas = document.getElementById("scene-3d");
@@ -335,20 +375,11 @@ function initAutoScene3D() {
 
 initAutoScene3D();
 
+// Controlador de música con Web Audio API (sin 404 de villancico.mp3)
 const musicController = (() => {
   const btn = document.getElementById("music-btn");
   let audioCtx = null;
   let timer = null;
-  let localAudio = null;
-  let hasLocalAudio = false;
-
-  const probe = new Audio("./assets/audio/villancico.mp3");
-  probe.loop = true;
-  probe.volume = 0.35;
-  probe.addEventListener("canplaythrough", () => {
-    hasLocalAudio = true;
-    localAudio = probe;
-  }, { once: true });
 
   const notes = [
     { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
@@ -393,18 +424,12 @@ const musicController = (() => {
     step();
   }
 
-  async function start() {
+  function start() {
     if (musicPlaying) return;
     musicPlaying = true;
     if (btn) {
       btn.textContent = I18N[currentLang].musicOn;
       btn.setAttribute("aria-pressed", "true");
-    }
-    if (hasLocalAudio && localAudio) {
-      try {
-        await localAudio.play();
-        return;
-      } catch {}
     }
     runSynth();
   }
@@ -413,7 +438,6 @@ const musicController = (() => {
     musicPlaying = false;
     clearTimeout(timer);
     timer = null;
-    if (localAudio) localAudio.pause();
     if (btn) {
       btn.textContent = I18N[currentLang].musicOff;
       btn.setAttribute("aria-pressed", "false");
@@ -683,8 +707,7 @@ if (!encodedData && !isDemo) {
   });
 
   demoBtn.addEventListener("click", () => {
-    const baseUrl = `${window.location.origin}${window.location.pathname}`;
-    window.location.href = `${baseUrl}?demo=1&lang=${currentLang}`;
+    window.location.href = `${baseUrlClean}?demo=1&lang=${currentLang}`;
   });
 
   const form = document.getElementById("letter-form");
@@ -713,7 +736,7 @@ if (!encodedData && !isDemo) {
     try {
       const token = encodePayload(payload);
       const seal = await generateCardSeal(payload);
-      const fullUrl = `${window.location.origin}${window.location.pathname}?d=${token}`;
+      const fullUrl = `${baseUrlClean}?d=${token}`;
       cardSealEl.textContent = seal;
       shareLink.value = fullUrl;
       shareBox.classList.remove("hidden");
@@ -789,57 +812,3 @@ if (!encodedData && !isDemo) {
   const pdfModal = document.getElementById("pdf-preview-modal");
   const closePreviewBtn = document.getElementById("close-preview-btn");
   const confirmPrintBtn = document.getElementById("confirm-print-btn");
-
-  unlockForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!letterData) return;
-
-    if (unlockCodeInput.value.trim().toUpperCase() === letterData.code) {
-      errorMsg.classList.add("hidden");
-      lockScreen.classList.add("hidden");
-      autoBowStage.classList.remove("hidden");
-      musicController.start();
-
-      setTimeout(() => {
-        autoGiftBox.classList.add("open");
-        dropAutoParticles(["🎀", "✨", "🎁"], 25);
-      }, 450);
-
-      setTimeout(async () => {
-        const seal = await generateCardSeal(letterData);
-        document.getElementById("view-recipient").textContent = letterData.to;
-        document.getElementById("view-sender").textContent = letterData.from;
-        document.getElementById("view-seal").textContent = seal;
-
-        autoBowStage.classList.add("hidden");
-        letterContent.classList.remove("hidden");
-        typeMessage(document.getElementById("view-message"), letterData.msg, 14);
-        dropAutoParticles(["🎉", "❄️", "❤️", "✨", "🎅"], 45);
-      }, 1350);
-    } else {
-      errorMsg.classList.remove("hidden");
-    }
-  });
-
-  if (previewPdfBtn && pdfModal) {
-    previewPdfBtn.addEventListener("click", () => {
-      if (!letterData) return;
-      document.getElementById("preview-recipient").textContent = letterData.to;
-      document.getElementById("preview-message").textContent = letterData.msg;
-      document.getElementById("preview-sender").textContent = letterData.from;
-      pdfModal.classList.remove("hidden");
-    });
-  }
-
-  if (closePreviewBtn && pdfModal) {
-    closePreviewBtn.addEventListener("click", () => pdfModal.classList.add("hidden"));
-  }
-
-  if (printPdfBtn) printPdfBtn.addEventListener("click", () => window.print());
-  if (confirmPrintBtn) {
-    confirmPrintBtn.addEventListener("click", () => {
-      pdfModal.classList.add("hidden");
-      window.print();
-    });
-  }
-}
