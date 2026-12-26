@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cahier des charges — Christmas Letter (ES / FR)</title>
+  <style>
+    :root {
+      --bg-red-dark: #4a0710;
+      --bg-red-mid: #7f101d;
+      --bg-red-glow: #b81d2d;
+      --crimson-deep: #8f0f16;
+      --gold: #f4c430;
+      --gold-soft: #ffe58f;
+      --holly-green: #166534;
+      --paper: #fcf7ec;
+      --paper-warm: #f6ebd6;
+      --ink: #222629;
+      --muted: #52606d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 10%, var(--bg-red-glow) 0%, var(--bg-red-mid) 42%, var(--bg-red-dark) 100%);
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(52, 6, 12, 0.92);
+      border: 1px solid rgba(244, 196, 48, 0.65);
+      color: #ffffff;
+    }
+
+    .toolbar-info {
+      font-size: 14px;
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .btn-print {
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #3a080f;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: var(--gold-soft);
+    }
+
+    .cdc-pdf-page {
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto 28px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(184, 29, 45, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+      border: 6px double var(--crimson-deep);
+      outline: 2px solid var(--gold);
+      outline-offset: -11px;
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 24px 55px rgba(20, 2, 5, 0.55);
+      page-break-after: always;
+    }
+
+    .cdc-pdf-page:last-of-type {
+      page-break-after: auto;
+    }
+
+    .cdc-pdf-header {
+      background: linear-gradient(135deg, var(--bg-red-dark) 0%, var(--bg-red-mid) 60%, var(--crimson-deep) 100%);
+      color: var(--gold-soft);
+      border-bottom: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cdc-pdf-header h1 {
+      margin: 0 0 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      color: var(--gold-soft);
+    }
+
+    .cdc-pdf-header p {
+      margin: 0;
+      font-size: 13px;
+      color: #fff3d1;
+    }
+
+    .lang-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(244, 196, 48, 0.18);
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--crimson-deep);
+      font-size: 17px;
+      margin: 20px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid rgba(143, 15, 22, 0.25);
+    }
+
+    p, li {
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 4px 0;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    ul {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      background: rgba(255, 253, 249, 0.85);
+      border: 1px solid rgba(143, 15, 22, 0.22);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: nowwrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      margin: 8px 0 14px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(143, 15, 22, 0.2);
+      font-size: 9.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .cdc-pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      background: rgba(255, 253, 249, 0.9);
+    }
+
+    .cdc-pdf-table th,
+    .cdc-pdf-table td {
+      border: 1px solid rgba(143, 15, 22, 0.26);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12.5px;
+      vertical-align: top;
+    }
+
+    .cdc-pdf-table th {
+      background: var(--bg-red-mid);
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    .cdc-pdf-footer {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(143, 15, 22, 0.32);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      background: rgba(143, 15, 22, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--crimson-deep);
+    }
+
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        padding: 0;
+        background: #ffffff !important;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .cdc-pdf-page {
+        margin: 0 auto;
+        box-shadow: none;
+        border-radius: 12px;
+        padding: 24px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-info"> Christmas Letter — Cahier des charges (Página 1: ES · Page 2: FR)</span>
+    <button type="button" class="btn-print" onclick="window.print()"> PDF / Imp</button>
+  </div>
+
+  <!-- PÁGINA 1: ESPAÑOL -->
+  <section class="cdc-pdf-page" lang="es">
+    <header class="cdc-pdf-header">
+      <div>
+        <h1>Christmas Letter — Carta de Navidad 3D</h1>
+        <p>Especificaciones - funcional y técnico</p>
+      </div>
+      <span class="lang-badge">VERSIÓN ES</span>
+    </header>
+
+    <div class="meta-grid">
+      <div><strong>Autoría:</strong> Vania DB (BTS SIO SLAM)</div>
+      <div><strong>Entorno:</strong> GitHub Pages (<code>/ (root)</code>)</div>
+      <div><strong>URL pública:</strong> <code>vania-db.github.io/christmas-letter-pages/</code></div>
+      <div><strong>Ramas:</strong> <code>feat/red-3d-i18n</code> (pruebas) / <code>main</code></div>
+      <div><strong>Arquitectura:</strong> 100 % frontend (HTML5, CSS3, JS ES Modules)</div>
+      <div><strong>Gráficos 3D:</strong> Three.js local (<code>three.module.js</code>)</div>
+    </div>
+
+    <h2>1. Contexto y objetivo</h2>
+    <p>
+      <strong>Christmas Letter</strong> es una aplicación web estática para crear, sellar con un código secreto y abrir cartas de Navidad interactivas con animación 3D, soporte multiidioma y exportación a PDF limpia (sin guirnaldas de emojis alrededor de la carta).
+    </p>
+
+    <h2>2. Paleta visual de la aplicación</h2>
+    <div class="palette-row">
+      <span class="swatch"><span class="swatch-dot" style="background:#4a0710"></span>#4a0710 Burdeos</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#7f101d"></span>#7f101d Rojo Navidad</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#8f0f16"></span>#8f0f16 Carmesí</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#f4c430"></span>#f4c430 Dorado</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#166534"></span>#166534 Verde acebo</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#fcf7ec"></span>#fcf7ec Pergamino</span>
+    </div>
+
+    <h2>3. Alcance funcional</h2>
+    <table class="cdc-pdf-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Módulo</th>
+          <th style="width: 52%;">Requisitos clave</th>
+          <th style="width: 24%;">Regla / Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Barra de navegación</strong></td>
+          <td>Logo con <code>assets/3d/santa-3d.png</code>, marca <em> Christmas Letter </em>, accesos a <em>Menú principal</em>, <em>Crear carta</em> y <em>Tengo un código</em>.</td>
+          <td>Visible en todas las vistas</td>
+        </tr>
+        <tr>
+          <td><strong>Editor de carta</strong></td>
+          <td>Campos <em>Para</em>, <em>De parte de</em>, <em>Código secreto</em>, <em>Mensaje</em> (máx. 6 000 caracteres), plantillas, emojis, borrador en <code>sessionStorage</code>, <em>Deshacer/Rehacer</em> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>).</td>
+          <td>Validación en cliente</td>
+        </tr>
+        <tr>
+          <td><strong>Enlace y acceso</strong></td>
+          <td>Codificación en URL (<code>?d=</code>), sello SHA-256 truncado y modo demo (<code>?demo=1</code>, código <code>NOEL26</code>). Sin backend, el código por sí solo no recupera cartas privadas ajenas.</td>
+          <td>Limitación arquitectónica explícita</td>
+        </tr>
+        <tr>
+          <td><strong>Multiidioma (i18n)</strong></td>
+          <td>Selector <code>Traduction</code> con <code>ES</code> (por defecto), <code>FR</code> y <code>EN</code>, con plantillas sincronizadas por idioma.</td>
+          <td>Soporte trilingüe</td>
+        </tr>
+        <tr>
+          <td><strong>Exportación PDF</strong></td>
+          <td>Vista previa en modal y <code>window.print()</code> con pausa de la inclinación 3D al interactuar, alta sensibilidad de clic y <strong>sin emojis alrededor de la carta</strong>.</td>
+          <td>Diseño limpio obligatorio</td>
+        </tr>
+        <tr>
+          <td><strong>Seguridad y QA</strong></td>
+          <td>CSP <code>script-src 'self'</code> sin <code>onerror</code> inline, rutas relativas coherentes, sin <code>404</code> de audio ausente y consola limpia en incógnito.</td>
+          <td>Criterio de liberación</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Estructura del repositorio y evoluciones futuras</h2>
+    <ul>
+      <li><strong>Archivos principales:</strong> <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>three.module.js</code>, <code>README.md</code>, <code>assets/3d/</code>, <code>assets/audio/</code>, <code>data/metrics.json</code> y <code>.github/workflows/update-metrics.yml</code>.</li>
+      <li><strong>Favicon:</strong> <code>&lt;link rel="icon" type="image/png" href="./assets/3d/santa-3d.png" /&gt;</code> dentro de <code>&lt;head&gt;</code>.</li>
+      <li><strong>Evoluciones futuras:</strong> incorporación opcional de un backend/almacenamiento externo para buscar cartas únicamente por código sin el enlace <code>?d=</code>, y pista local <code>assets/audio/villancico.mp3</code> si se desea sustituir el sintetizador Web Audio API.</li>
+    </ul>
+
+    <footer class="cdc-pdf-footer">
+      <span>Christmas Letter · (ES)</span>
+      <span>Vania DB — BTS SIO SLAM · 2026</span>
+    </footer>
+  </section>
+
+  <!-- PÁGINA 2: FRANCÉS -->
+  <section class="cdc-pdf-page" lang="fr">
+    <header class="cdc-pdf-header">
+      <div>
+        <h1>Christmas Letter — Lettre de Noël 3D</h1>
+        <p>Cahier des charges fonctionnel et technique</p>
+      </div>
+      <span class="lang-badge">VERSION FR</span>
+    </header>
+
+    <div class="meta-grid">
+      <div><strong>Auteure :</strong> Vania DB (BTS SIO SLAM)</div>
+      <div><strong>Hébergement :</strong> GitHub Pages (<code>/ (root)</code>)</div>
+      <div><strong>URL publique :</strong> <code>vania-db.github.io/christmas-letter-pages/</code></div>
+      <div><strong>Branches :</strong> <code>feat/red-3d-i18n</code> (test) / <code>main</code></div>
+      <div><strong>Architecture :</strong> 100 % frontend (HTML5, CSS3, JS ES Modules)</div>
+      <div><strong>Rendu 3D :</strong> Three.js local (<code>three.module.js</code>)</div>
+    </div>
+
+    <h2>1. Contexte et objectif</h2>
+    <p>
+      <strong>Christmas Letter</strong> est une application web statique permettant de rédiger, sceller par un code secret et ouvrir des lettres de Noël interactives avec animations 3D, interface multilingue et export PDF épuré (sans guirlandes d'emojis autour de la lettre).
+    </p>
+
+    <h2>2. Charte graphique de l'application</h2>
+    <div class="palette-row">
+      <span class="swatch"><span class="swatch-dot" style="background:#4a0710"></span>#4a0710 Bordeaux</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#7f101d"></span>#7f101d Rouge Noël</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#8f0f16"></span>#8f0f16 Cramoisi</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#f4c430"></span>#f4c430 Or</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#166534"></span>#166534 Vert sapin</span>
+      <span class="swatch"><span class="swatch-dot" style="background:#fcf7ec"></span>#fcf7ec Papier crème</span>
+    </div>
+
+    <h2>3. Périmètre fonctionnel</h2>
+    <table class="cdc-pdf-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Module</th>
+          <th style="width: 52%;">Exigences clés</th>
+          <th style="width: 24%;">Règle / Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Barre de navigation</strong></td>
+          <td>Logo <code>assets/3d/santa-3d.png</code>, marque <em>Christmas Letter</em>, accès <em>Menu principal</em>, <em>Créer une lettre</em> et <em>J'ai un code</em>.</td>
+          <td>Visible sur toutes les vues</td>
+        </tr>
+        <tr>
+          <td><strong>Éditeur de lettre</strong></td>
+          <td>Champs <em>Pour</em>, <em>De la part de</em>, <em>Code secret</em>, <em>Message</em> (max. 6 000 caractères), modèles, emojis, brouillon <code>sessionStorage</code>, <em>Annuler/Rétablir</em> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>).</td>
+          <td>Validation côté client</td>
+        </tr>
+        <tr>
+          <td><strong>Lien et accès</strong></td>
+          <td>Encodage URL (<code>?d=</code>), sceau SHA-256 tronqué et mode démo (<code>?demo=1</code>, code <code>NOEL26</code>). Sans backend, un code seul ne retrouve pas une lettre privée.</td>
+          <td>Limite technique explicite</td>
+        </tr>
+        <tr>
+          <td><strong>Multilingue (i18n)</strong></td>
+          <td>Sélecteur <code>Traduction</code> avec <code>ES</code> (par défaut), <code>FR</code> et <code>EN</code>, modèles synchronisés par langue.</td>
+          <td>Support trilingue</td>
+        </tr>
+        <tr>
+          <td><strong>Export PDF</strong></td>
+          <td>Modale d'aperçu et <code>window.print()</code> avec pause de l'inclinaison 3D au survol, zone de clic réactive et <strong>sans emojis autour de la lettre</strong>.</td>
+          <td>Exigence de mise en page</td>
+        </tr>
+        <tr>
+          <td><strong>Sécurité et recette</strong></td>
+          <td>CSP <code>script-src 'self'</code> sans <code>onerror</code> inline, chemins relatifs valides, aucune erreur <code>404</code> audio et console propre en navigation privée.</td>
+          <td>Critère de validation</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Structure du dépôt et évolutions futures</h2>
+    <ul>
+      <li><strong>Fichiers principaux :</strong> <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>three.module.js</code>, <code>README.md</code>, <code>assets/3d/</code>, <code>assets/audio/</code>, <code>data/metrics.json</code> et <code>.github/workflows/update-metrics.yml</code>.</li>
+      <li><strong>Favicon :</strong> <code>&lt;link rel="icon" type="image/png" href="./assets/3d/santa-3d.png" /&gt;</code> dans <code>&lt;head&gt;</code>.</li>
+      <li><strong>Évolutions futures :</strong> ajout éventuel d'un backend/stockage externe pour rechercher une lettre uniquement par code sans lien <code>?d=</code>, et fichier local <code>assets/audio/villancico.mp3</code> en option.</li>
+    </ul>
+
+    <footer class="cdc-pdf-footer">
+      <span>Christmas Letter · Cahier des charges (FR)</span>
+      <span>Vania DB — BTS SIO SLAM · 2026</span>
+    </footer>
+  </section>
+</body>
+</html>

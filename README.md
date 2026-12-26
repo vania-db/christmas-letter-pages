@@ -24,6 +24,11 @@ Diseñada como **v3 estática** (sin servidor ni base de datos propia) y concebi
 - **Editor con historial:** inserción de emojis navideños, contador de caracteres, borrador en `sessionStorage`, plantillas y deshacer/rehacer (`↩` / `↪`, `Ctrl+Z` / `Ctrl+Y`).
 - **Enlaces sellados y modo demo:** codificación en URL (`?d=`), sello SHA-256 truncado, apertura automática del moño, escritura progresiva y carta de demostración (`?demo=1`, código `NOEL26`).
 - **PDF limpio y botones de alta sensibilidad:** pausa la inclinación 3D al interactuar para facilitar el clic en **Vista previa PDF** y **Guardar en PDF / Imprimir**, sin guirnaldas de emojis alrededor de la carta impresa.
+
+---
+## Documentación
+- [Cahier des charges (ES / FR)](./docs/cahier-des-charges-christmas-letter.html)
+
 ---
 
 ## 📁 Arborescencia del Proyecto
@@ -44,6 +49,8 @@ christmas-letter-pages/
 │   └── audio/
 ├── data/
 │   └── metrics.json
+├── docs/
+│   └── cahier-des-charges-christmas-letter.html
 ├── index.html
 ├── style.css
 ├── app.js
