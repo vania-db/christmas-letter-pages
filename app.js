@@ -15,7 +15,7 @@ const I18N = {
     musicOn: "🔊 Música ON",
     musicOff: "🔇 Música OFF",
     title: "Carta de Navidad",
-    subtitle: "Escribe cartas profundas con emojis, código secreto y animación 3D automática.",
+    subtitle: "Escribe cartas profundas con emojis, código secreto y animación 3D.",
     labelTo: "Para",
     labelFrom: "De parte de",
     labelCode: "Código secreto",
@@ -24,7 +24,6 @@ const I18N = {
     optDeep: "Carta profunda de balance",
     optGratitude: "Carta de gratitud sincera",
     labelMessage: "Mensaje",
-    shortcut: "Atajo: Ctrl/Cmd + Enter",
     clearDraft: "Limpiar borrador",
     btnGenerate: "Generar enlace mágico",
     btnDemo: "🎯 Probar carta demo",
@@ -51,7 +50,7 @@ const I18N = {
     placeholderFrom: "Ej. Vania",
     placeholderCode: "Ej. ESTRELLA26",
     placeholderMsg: "Escribe aquí tu carta navideña (hasta 6 000 caracteres). Atajo: Ctrl/Cmd + Enter...",
-    demoHint: "Modo demo para reclutadores · Código secreto: NOEL26",
+    demoHint: "Demo · Code : NOEL26",
     templates: {
       profunda:
         "Este año ha estado lleno de aprendizajes, silencios que nos enseñaron y momentos que guardo con todo mi afecto. Quería detenerme un instante para agradecerte lo que has significado y desearte una Navidad serena y luminosa.",
@@ -109,7 +108,7 @@ const I18N = {
     placeholderFrom: "Ex. Vania",
     placeholderCode: "Ex. ETOILE26",
     placeholderMsg: "Écrivez ici votre lettre de Noël (jusqu'à 6 000 caractères). Raccourci : Ctrl/Cmd + Entrée...",
-    demoHint: "Mode démo recruteur · Code secret : NOEL26",
+    demoHint: "Demo · Code : NOEL26",
     templates: {
       profunda:
         "Cette année a été riche en apprentissages, en instants calmes qui nous ont fait grandir et en souvenirs que je garde précieusement. Je voulais prendre un moment pour te remercier et te souhaiter un Noël lumineux et apaisé.",
@@ -167,7 +166,7 @@ const I18N = {
     placeholderFrom: "e.g. Vania",
     placeholderCode: "e.g. STAR26",
     placeholderMsg: "Write your Christmas letter here (up to 6,000 characters). Shortcut: Ctrl/Cmd + Enter...",
-    demoHint: "Recruiter demo mode · Secret code: NOEL26",
+    demoHint: "Demo · Secret code: NOEL26",
     templates: {
       profunda:
         "This year has been full of lessons, quiet moments that taught us, and memories I hold close. I wanted to pause for a moment to thank you for everything you mean to me and wish you a peaceful, glowing Christmas.",
